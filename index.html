@@ -70,21 +70,22 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 </div></nav>
 
 <style>
-.hero{position:relative;height:100svh;min-height:640px;overflow:hidden;background:radial-gradient(120% 90% at 70% 40%,#fff 0%,#f4f5fa 60%,#eceef6 100%)}
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 40%,#fff 0%,#f4f5fa 60%,#eceef6 100%)}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
-.hero .txt{position:absolute;left:0;right:0;bottom:clamp(28px,6vh,64px);pointer-events:none}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end;gap:32px}
-.hero h1{font-size:clamp(56px,10.5vw,168px);letter-spacing:-.055em}
+.hero .txt{position:relative;width:100%;padding:clamp(110px,14vh,150px) 0 clamp(48px,8vh,90px);pointer-events:none}
+.hero .wrap{display:block}
+.hero h1{font-size:clamp(54px,min(10vw,21vh),190px);letter-spacing:-.055em;line-height:.92;white-space:nowrap}
 .hero h1 .b{color:var(--blue)}
-.hero .side{pointer-events:auto;max-width:400px;justify-self:end}
-.hero .side p{margin:0 0 18px;font-size:17px;color:#33353d}
+.hero .side{pointer-events:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-top:clamp(28px,4vw,52px);padding-top:clamp(22px,3vw,32px);border-top:1px solid #0b0b0c1a}
+.hero .side p{margin:0;font-size:clamp(16px,1.3vw,19px);color:#33353d;max-width:46ch}
+.hero .acts{display:flex;flex-direction:column;align-items:flex-end;gap:14px;flex:none}
 .hero .row{display:flex;flex-wrap:wrap;gap:10px}
 .hero .top{position:absolute;top:104px;left:0;right:0;pointer-events:none}
 .xhint{position:absolute;right:clamp(18px,4vw,48px);top:110px;font:500 13px Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:8px}
 .hint b{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:inline-block;position:relative}
 .hint b::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--blue);animation:hp 1.6s ease-in-out infinite}
 @keyframes hp{50%{transform:scale(.4)}}
-.scroll{display:flex;align-items:center;gap:10px;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:22px}
+.scroll{display:flex;align-items:center;gap:10px;font:500 13px Inter,sans-serif;color:var(--mute)}
 .scroll i{width:1.5px;height:34px;background:var(--line);position:relative;overflow:hidden}
 .scroll i::after{content:"";position:absolute;left:0;top:-40%;width:100%;height:40%;background:var(--ink);animation:sl 1.8s var(--ease) infinite}
 @keyframes sl{to{top:100%}}
@@ -99,18 +100,18 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 .hero .lbl,.hero .side{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .hero.go .lbl,.hero.go .side{opacity:1;transform:none}
 .hero.go .side{transition-delay:.9s}
-@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.hero .side{justify-self:start}.hint{display:none}.hero h1{font-size:clamp(54px,16vw,96px)}}
+@media(max-width:860px){.hero .side{flex-direction:column;align-items:flex-start}.hero .acts{align-items:flex-start}.hero h1{font-size:clamp(54px,16.5vw,120px);white-space:normal}}
 </style>
 <header class="hero" id="topo">
   <div class="txt"><div class="wrap">
-    <div>
-      <p class="lbl" style="margin:0 0 18px" data-i18n="h_lbl">Desenvolvedor web full-stack · Cuiabá, MT</p>
-      <h1 id="name" aria-label="Pedro Sousa Assis">Pedro Sousa <span class="b">Assis</span></h1>
-    </div>
+    <p class="lbl" style="margin:0 0 22px" data-i18n="h_lbl">Desenvolvedor web full-stack · Cuiabá, MT</p>
+    <h1 id="name" aria-label="Pedro Sousa Assis">Pedro Sousa<br><span class="b">Assis</span></h1>
     <div class="side">
       <p data-i18n="h_p">Construo e publico sistemas, sites e vídeos de verdade, do banco de dados ao deploy. Cofundador da UseStoc e estudante de Engenharia de Software.</p>
-      <div class="row"><a class="pill ink" href="#projetos" data-i18n="h_b1">Ver projetos</a><a class="pill" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener" data-i18n="h_b2">Currículo</a></div>
-      <div class="scroll" data-i18n="h_sc"><i></i>Role para explorar</div>
+      <div class="acts">
+        <div class="row"><a class="pill ink" href="#projetos" data-i18n="h_b1">Ver projetos</a><a class="pill" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener" data-i18n="h_b2">Currículo</a></div>
+        <div class="scroll" data-i18n="h_sc"><i></i>Role para explorar</div>
+      </div>
     </div>
   </div></div>
 </header>
