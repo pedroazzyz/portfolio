@@ -25,9 +25,9 @@ section{padding:clamp(64px,9vw,120px) 0;border-top:1.5px solid var(--ink)}
 .btn:hover{transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--ink)}
 .btn.pri{background:var(--ink);color:#fff}
 .btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
 </style>
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
@@ -525,7 +525,7 @@ function scatter(drop) {
 }
 size(); scatter(true);
 new ResizeObserver(() => { size(); B.forEach(b => { b.x = Math.min(Math.max(b.x, b.r), W - b.r); b.y = Math.min(b.y, H - b.r); }); }).observe(P);
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = false;
 let drag = null, last = null, moved = 0, sleeping = false;
 const G = .5, REST = .45, FR = .985;
 function stepPhys() {
