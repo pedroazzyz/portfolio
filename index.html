@@ -281,33 +281,54 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 </div></section>
 
 <style>
-.hs{position:relative;background:var(--ink);color:#fff}
-.hs .stick{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-.hs .head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(24px,4vh,44px);flex-wrap:wrap}
+.hs{position:relative;background:var(--ink);color:#fff;padding:clamp(90px,11vw,150px) 0 clamp(80px,10vw,130px)}
+.hs .head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:clamp(22px,3vw,34px);flex-wrap:wrap}
 .hs h2{font-size:clamp(48px,8vw,120px)}
 .hs .head p{margin:0;color:#a9abb5;max-width:44ch}
-.track{display:flex;gap:clamp(16px,2vw,28px);padding:0 clamp(18px,4vw,48px);will-change:transform;align-items:flex-end}
+.ctrl{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,34px)}
+.vf{display:flex;gap:6px;background:#ffffff12;border-radius:999px;padding:5px}
+.vf button{border:0;background:none;color:#fff;font:500 14.5px Inter,sans-serif;padding:9px 18px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.vf button:hover{background:#ffffff1f}
+.vf button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.vf button span{opacity:.55;margin-left:6px;font-size:12.5px}
+.arr{display:flex;gap:8px;align-items:center}
+.arr small{color:#a9abb5;margin-right:8px;font-size:13.5px}
+.arr button{width:50px;height:50px;border-radius:50%;border:1px solid #ffffff33;background:none;color:#fff;font-size:20px;cursor:pointer;transition:background .25s,border-color .25s,opacity .25s}
+.arr button:hover{background:var(--blue);border-color:var(--blue)}
+.arr button:disabled{opacity:.3;pointer-events:none}
+.track{display:flex;gap:clamp(16px,2vw,28px);padding:6px clamp(18px,4vw,48px) 10px max(clamp(18px,4vw,48px),calc((100vw - 1320px)/2 + clamp(18px,4vw,48px)));scroll-padding-left:max(clamp(18px,4vw,48px),calc((100vw - 1320px)/2 + clamp(18px,4vw,48px)));overflow-x:auto;scrollbar-width:none;align-items:flex-end;cursor:grab;user-select:none;-webkit-user-select:none;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.track.drag{cursor:grabbing}
+.track.drag .vc{pointer-events:none}
+.track .vc{transition:transform .5s var(--ease),opacity .4s}
 .vc{flex:none;width:clamp(300px,38vw,560px);cursor:pointer}
 .vc.v{width:clamp(170px,17vw,250px)}
-.vc .m{position:relative;border-radius:22px;overflow:hidden;background:#1a1b20;aspect-ratio:16/9}
+.vc.hide{display:none}
+.vc .m{position:relative;border-radius:22px;overflow:hidden;background:#1a1b20;aspect-ratio:16/9;transition:transform .6s var(--ease)}
 .vc.v .m{aspect-ratio:9/16}
-.vc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vc:hover .m{transform:scale(.97)}
+.vc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .vc .play{position:absolute;left:14px;bottom:14px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .4s var(--ease),background .3s}
 .vc:hover .play{transform:scale(1.15);background:var(--blue)}
 .vc:hover .play path{fill:#fff}
 .vc .tg{display:inline-block;font:500 12px Inter,sans-serif;background:#ffffff1a;border-radius:999px;padding:3px 10px;margin-top:14px}
 .vc h3{font-size:clamp(20px,1.8vw,26px);margin-top:10px;letter-spacing:-.03em;line-height:1.05}
 .vc p{margin:6px 0 0;color:#a9abb5;font-size:14.5px}
-.hs .bar{height:2px;background:#ffffff22;margin-top:clamp(24px,4vh,40px);border-radius:2px;overflow:hidden}
-.hs .bar i{display:block;height:100%;background:var(--blue);transform-origin:0;transform:scaleX(0)}
-@media(max-width:860px){.hs{height:auto!important}.hs .stick{position:relative;height:auto;padding:90px 0}.track{overflow-x:auto;scroll-snap-type:x mandatory;transform:none!important;padding-bottom:10px}.vc{scroll-snap-align:start;width:80vw}.vc.v{width:56vw}.hs .bar{display:none}}
+.hs .bar{height:2px;background:#ffffff22;margin-top:clamp(22px,3vw,34px);border-radius:2px;overflow:hidden}
+.hs .bar i{display:block;height:100%;width:30%;background:var(--blue);border-radius:2px;transition:width .3s}
+.dhint{display:flex;align-items:center;gap:8px;color:#a9abb5;font-size:13.5px;margin-top:14px}
+.dhint i{display:inline-block;animation:nud 1.6s var(--ease) infinite}
+@keyframes nud{50%{transform:translateX(8px)}}
+@media(max-width:860px){.vc{width:80vw}.vc.v{width:56vw}.arr small{display:none}}
 </style>
 <section class="hs" id="videos">
-  <div class="stick">
-    <div class="wrap head"><h2 class="split">Vídeos e motion</h2><p>Vídeos que produzi para a UseStoc e para o lançamento da VEIL, em formato vertical e horizontal. Clique para assistir com som.</p></div>
-    <div class="track" id="track"></div>
-    <div class="wrap"><div class="bar"><i id="hbar"></i></div></div>
+  <div class="wrap head"><h2 class="split">Vídeos e motion</h2><p>Vídeos que produzi para a UseStoc e para o lançamento da VEIL, em formato vertical e horizontal. Clique num vídeo para assistir com som.</p></div>
+  <div class="wrap ctrl">
+    <div class="vf" id="vf" role="group" aria-label="Filtrar vídeos"><button type="button" aria-pressed="true" data-f="">Todos<span>6</span></button><button type="button" aria-pressed="false" data-f="UseStoc">UseStoc<span>3</span></button><button type="button" aria-pressed="false" data-f="VEIL">VEIL<span>3</span></button></div>
+    <div class="arr"><small id="vcount">1 / 6</small><button type="button" id="vprev" aria-label="Vídeo anterior">←</button><button type="button" id="vnext" aria-label="Próximo vídeo">→</button></div>
   </div>
+  <div class="track" id="track" data-cur="Arraste" tabindex="0" aria-label="Galeria de vídeos. Arraste para os lados ou use as setas."></div>
+  <div class="wrap"><div class="bar"><i id="hbar"></i></div><p class="dhint">Arraste para os lados ou use as setas <i>→</i></p></div>
 </section>
 
 <style>
@@ -478,15 +499,37 @@ const VIDS = [
   ['veil-teaser', 'VEIL', 'Teaser', 'Apresentação de 30 segundos com cenas do próprio site.', 0]
 ];
 const track = $('#track');
-track.innerHTML = VIDS.map(([f, tag, t, d, v]) => `<div class="vc${v ? ' v' : ''}" data-src="media/${f}.mp4" data-cur="Assistir"><div class="m"><video src="media/${f}.mp4" poster="media/${f}.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><span class="tg">${tag}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
-const hs = $('#videos'), hbar = $('#hbar');
-const sizeHS = () => { if (innerWidth <= 860) { hs.style.height = ''; return; } const extra = track.scrollWidth - innerWidth; hs.style.height = (innerHeight + Math.max(0, extra)) + 'px'; };
-const hScroll = () => { if (innerWidth <= 860) return; const r = hs.getBoundingClientRect(), extra = track.scrollWidth - innerWidth, p = clamp(-r.top / Math.max(1, hs.offsetHeight - innerHeight), 0, 1); track.style.transform = `translateX(${-p * Math.max(0, extra)}px)`; hbar.style.transform = `scaleX(${p})`; };
-addEventListener('resize', () => { sizeHS(); hScroll(); }); addEventListener('scroll', hScroll, { passive: true });
-sizeHS(); hScroll(); setTimeout(() => { sizeHS(); hScroll(); }, 800);
+track.innerHTML = VIDS.map(([f, tag, t, d, v]) => `<div class="vc${v ? ' v' : ''}" data-tag="${tag}" data-src="media/${f}.mp4" data-cur="Assistir"><div class="m"><video src="media/${f}.mp4" poster="media/${f}.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><span class="tg">${tag}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+const hbar = $('#hbar'), cards = () => $$('.vc:not(.hide)');
+const upd = () => { const max = track.scrollWidth - track.clientWidth, p = max > 0 ? track.scrollLeft / max : 0, vis = track.clientWidth / track.scrollWidth;
+  hbar.style.width = Math.max(8, vis * 100) + '%'; hbar.style.marginLeft = (p * (100 - Math.max(8, vis * 100))) + '%';
+  const cs = cards(), x = track.scrollLeft + 10; let i = cs.findIndex(c => c.offsetLeft + c.offsetWidth / 2 > x + 40); if (i < 0) i = cs.length - 1;
+  $('#vcount').textContent = `${i + 1} / ${cs.length}`; $('#vprev').disabled = track.scrollLeft < 4; $('#vnext').disabled = track.scrollLeft > max - 4; };
+track.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+const go = dir => { const cs = cards(), x = track.scrollLeft; const pad = parseFloat(getComputedStyle(track).paddingLeft);
+  const t = dir > 0 ? cs.find(c => c.offsetLeft - pad > x + 8) : [...cs].reverse().find(c => c.offsetLeft - pad < x - 8);
+  track.scrollTo({ left: t ? t.offsetLeft - pad : (dir > 0 ? track.scrollWidth : 0), behavior: 'smooth' }); };
+$('#vprev').onclick = () => go(-1); $('#vnext').onclick = () => go(1);
+track.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); } });
+// drag with momentum (mouse); touch uses native swipe
+let dr = null, vel = 0, raf = 0, moved = 0;
+track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; cancelAnimationFrame(raf); dr = { x: e.clientX, sl: track.scrollLeft, lx: e.clientX, lt: performance.now() }; moved = 0; vel = 0; });
+addEventListener('pointermove', e => { if (!dr) return; const dx = e.clientX - dr.x; moved = Math.max(moved, Math.abs(dx)); if (moved > 5) { track.classList.add('drag'); track.setPointerCapture?.(e.pointerId); }
+  track.scrollLeft = dr.sl - dx; const now = performance.now(); vel = (e.clientX - dr.lx) / Math.max(1, now - dr.lt) * 16; dr.lx = e.clientX; dr.lt = now;
+  cards().forEach(c => c.style.transform = `skewX(${clamp(-vel * .25, -6, 6)}deg)`); });
+const endDrag = () => { if (!dr) return; dr = null; setTimeout(() => track.classList.remove('drag'), 0);
+  const glide = () => { vel *= .93; track.scrollLeft -= vel; cards().forEach(c => c.style.transform = `skewX(${clamp(-vel * .25, -6, 6)}deg)`); if (Math.abs(vel) > .4) raf = requestAnimationFrame(glide); else cards().forEach(c => c.style.transform = ''); };
+  raf = requestAnimationFrame(glide); };
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; }, { passive: true });
+// filters
+$('#vf').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#vf button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const f = b.dataset.f; $$('.vc').forEach(c => c.classList.toggle('hide', !!f && c.dataset.tag !== f)); track.scrollTo({ left: 0 }); upd();
+  cards().forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.75,.15,1)', fill: 'backwards' })); });
+setTimeout(upd, 300);
 $$('.vc').forEach(c => { const v = c.querySelector('video'); c.addEventListener('mouseenter', () => v.play().catch(() => {})); c.addEventListener('mouseleave', () => v.pause()); });
 const lbx = $('#lbx');
-track.addEventListener('click', e => { const c = e.target.closest('.vc'); if (!c) return; lbx.querySelector('video')?.remove(); const v = document.createElement('video'); v.src = c.dataset.src; v.controls = true; v.playsInline = true; v.autoplay = true; lbx.appendChild(v); lbx.classList.add('on'); v.play().catch(() => {}); });
+track.addEventListener('click', e => { if (moved > 5) return; const c = e.target.closest('.vc'); if (!c) return; lbx.querySelector('video')?.remove(); const v = document.createElement('video'); v.src = c.dataset.src; v.controls = true; v.playsInline = true; v.autoplay = true; lbx.appendChild(v); lbx.classList.add('on'); v.play().catch(() => {}); });
 const closeL = () => { lbx.classList.remove('on'); const v = lbx.querySelector('video'); if (v) { v.pause(); setTimeout(() => v.remove(), 300); } };
 lbx.addEventListener('click', e => { if (e.target === lbx || e.target.closest('.x')) closeL(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closeL(); });
