@@ -30,6 +30,13 @@ a{color:inherit;text-decoration:none}
 .in .w>span,.w.in>span{transform:none}
 .rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
 .rv.in{opacity:1;transform:none}
+
+.lang{display:flex;gap:2px;background:rgba(242,243,247,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:4px}
+.lang button{display:flex;align-items:center;gap:7px;border:0;background:none;padding:7px 11px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--mute);transition:background .25s,color .25s,box-shadow .25s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0b0b0c1f}
+.lang svg{width:20px;height:14px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0b0b0c1a}
+@media(max-width:520px){.lang span{display:none}.lang button{padding:8px 9px}nav .pill.blue{display:none}}
 </style>
 </head>
 <body>
@@ -38,6 +45,9 @@ a{color:inherit;text-decoration:none}
 #prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--blue);transform-origin:0 50%;transform:scaleX(0);z-index:70}
 nav{position:fixed;left:0;right:0;top:0;z-index:50;transition:transform .5s var(--ease)}
 nav.hide{transform:translateY(-110%)}
+nav{transition:transform .5s var(--ease),background .3s}
+nav.solid{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 #0b0b0c0f}
+
 nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 .logo{font:600 21px "Inter Tight",sans-serif;letter-spacing:-.04em;display:flex;align-items:center;gap:10px;margin-right:auto}
 .logo i{width:12px;height:12px;border-radius:50%;background:var(--blue)}
@@ -55,8 +65,8 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 <div id="prog"></div><div id="cur"><span></span></div>
 <nav id="nav"><div class="wrap">
   <a class="logo" href="#topo"><i></i>Pedro Assis</a>
-  <div class="links"><a href="#projetos">Projetos</a><a href="#videos">Vídeos</a><a href="#sobre">Sobre</a><a href="#experiencia">Experiência</a></div>
-  <a class="pill blue" href="#contato">Vamos conversar</a>
+  <div class="links"><a href="#projetos" data-i18n="nav1">Projetos</a><a href="#videos" data-i18n="nav2">Vídeos</a><a href="#sobre" data-i18n="nav3">Sobre</a><a href="#experiencia" data-i18n="nav4">Experiência</a></div>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true" aria-label="Português"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.4 7 10 12.4 1.6 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.3" fill="#002776"/><path d="M6.8 6.3c2.2-.5 4.6-.2 6.5 1" stroke="#fff" stroke-width=".7" fill="none"/></svg><span>PT</span></button><button type="button" data-lang="en" aria-pressed="false" aria-label="English"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><g fill="#b22234"><rect y="0" width="20" height="1.08"/><rect y="2.15" width="20" height="1.08"/><rect y="4.3" width="20" height="1.08"/><rect y="6.46" width="20" height="1.08"/><rect y="8.62" width="20" height="1.08"/><rect y="10.77" width="20" height="1.08"/><rect y="12.92" width="20" height="1.08"/></g><rect width="8.6" height="7.54" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.4" r=".45"/><circle cx="3.6" cy="1.4" r=".45"/><circle cx="5.6" cy="1.4" r=".45"/><circle cx="7.4" cy="1.4" r=".45"/><circle cx="2.6" cy="3.1" r=".45"/><circle cx="4.6" cy="3.1" r=".45"/><circle cx="6.6" cy="3.1" r=".45"/><circle cx="1.6" cy="4.8" r=".45"/><circle cx="3.6" cy="4.8" r=".45"/><circle cx="5.6" cy="4.8" r=".45"/><circle cx="7.4" cy="4.8" r=".45"/><circle cx="2.6" cy="6.4" r=".45"/><circle cx="4.6" cy="6.4" r=".45"/><circle cx="6.6" cy="6.4" r=".45"/></g></svg><span>EN</span></button></div><a class="pill blue" href="#contato" data-i18n="navcta">Vamos conversar</a>
 </div></nav>
 
 <style>
@@ -94,13 +104,13 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 <header class="hero" id="topo">
   <div class="txt"><div class="wrap">
     <div>
-      <p class="lbl" style="margin:0 0 18px">Desenvolvedor web full-stack · Cuiabá, MT</p>
+      <p class="lbl" style="margin:0 0 18px" data-i18n="h_lbl">Desenvolvedor web full-stack · Cuiabá, MT</p>
       <h1 id="name" aria-label="Pedro Sousa Assis">Pedro Sousa <span class="b">Assis</span></h1>
     </div>
     <div class="side">
-      <p>Construo e publico sistemas, sites e vídeos de verdade, do banco de dados ao deploy. Cofundador da UseStoc e estudante de Engenharia de Software.</p>
-      <div class="row"><a class="pill ink" href="#projetos">Ver projetos</a><a class="pill" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener">Currículo</a></div>
-      <div class="scroll"><i></i>Role para explorar</div>
+      <p data-i18n="h_p">Construo e publico sistemas, sites e vídeos de verdade, do banco de dados ao deploy. Cofundador da UseStoc e estudante de Engenharia de Software.</p>
+      <div class="row"><a class="pill ink" href="#projetos" data-i18n="h_b1">Ver projetos</a><a class="pill" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener" data-i18n="h_b2">Currículo</a></div>
+      <div class="scroll" data-i18n="h_sc"><i></i>Role para explorar</div>
     </div>
   </div></div>
 </header>
@@ -118,13 +128,13 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 @media(max-width:860px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="stmt" id="sobre"><div class="wrap">
-  <p class="lbl rv">Sobre</p>
-  <p class="big" id="big">Eu gosto do ciclo inteiro: entender o problema, modelar os dados, construir a interface, testar e colocar no ar com domínio próprio. Uso IA no dia a dia e sempre reviso o que vai para produção.</p>
+  <p class="lbl rv" data-i18n="s_lbl">Sobre</p>
+  <p class="big" id="big" data-i18n="big">Eu gosto do ciclo inteiro: entender o problema, modelar os dados, construir a interface, testar e colocar no ar com domínio próprio. Uso IA no dia a dia e sempre reviso o que vai para produção.</p>
   <div class="facts">
-    <div class="fact rv"><b>UNIC</b><span>Engenharia de Software, conclusão prevista em jul/2027</span></div>
-    <div class="fact rv"><b>UseStoc</b><span>Cofundador de um SaaS B2B de gestão de estoque</span></div>
-    <div class="fact rv"><b>3 sites</b><span>no ar com domínio próprio, além de protótipos</span></div>
-    <div class="fact rv"><b>Suporte</b><span>Experiência com TI e atendimento: falo a língua de quem usa</span></div>
+    <div class="fact rv" data-i18n="f1"><b>UNIC</b><span>Engenharia de Software, conclusão prevista em jul/2027</span></div>
+    <div class="fact rv" data-i18n="f2"><b>UseStoc</b><span>Cofundador de um SaaS B2B de gestão de estoque</span></div>
+    <div class="fact rv" data-i18n="f3"><b>3 sites</b><span>no ar com domínio próprio, além de protótipos</span></div>
+    <div class="fact rv" data-i18n="f4"><b>Suporte</b><span>Experiência com TI e atendimento: falo a língua de quem usa</span></div>
   </div>
 </div></section>
 
@@ -189,10 +199,10 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 @media(max-width:860px){.pj,.pj.xl{grid-column:1/-1}.pj.off{margin-top:0}.pj.xl .media{aspect-ratio:4/3}.pj.xl .mock{padding:6%}.dash aside,.tbl{display:none}.dash{grid-template-columns:1fr}.dmain{grid-template-rows:auto 1fr}}
 </style>
 <section class="work" id="projetos"><div class="wrap">
-  <div class="wh"><h2 class="split">Projetos<sup>05</sup></h2><div class="chips" id="chips"></div></div>
+  <div class="wh"><h2 class="split" data-i18n="p_h2">Projetos<sup>05</sup></h2><div class="chips" id="chips"></div></div>
   <div class="pgrid" id="pgrid">
 
-    <a class="pj xl rv" id="p-usestoc" href="#videos" data-cur="Ver vídeos" data-tags="Next.js,TypeScript,PostgreSQL,Prisma,Playwright">
+    <a class="pj xl rv" id="p-usestoc" href="usestoc.html" data-keep-lang data-cur="Ver como funciona" data-cur-en="See how it works" data-tags="Next.js,TypeScript,PostgreSQL,Prisma,Playwright">
       <div class="media"><div class="in art"><div class="mock"><div class="win">
         <div class="bar"><i></i><i></i><i></i><small>app.usestoc · Painel</small></div>
         <div class="dash">
@@ -213,23 +223,24 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
           </div>
         </div></div></div><small class="note">Ilustração, dados de exemplo</small></div><video src="media/usestoc-previsao.mp4" muted loop playsinline preload="none"></video></div>
       <div class="pmeta"><div>
-        <span class="badge">Projeto principal</span>
+        <span class="badge" data-i18n="p_badge">Projeto principal</span>
         <h3>UseStoc</h3>
-        <p>SaaS B2B de gestão de estoque, vendas, compras e previsão de demanda para pequenas e médias empresas. Várias empresas e depósitos por conta, compras com recebimento parcial, alertas de estoque mínimo e sugestões de reposição, com testes unitários, de integração e E2E validados no GitHub Actions. MVP em preparação para lançamento.</p>
+        <p data-i18n="p_us">SaaS B2B de gestão de estoque, vendas, compras e previsão de demanda para pequenas e médias empresas. Várias empresas e depósitos por conta, compras com recebimento parcial, alertas de estoque mínimo e sugestões de reposição, com testes unitários, de integração e E2E validados no GitHub Actions. MVP em preparação para lançamento.</p>
         <div class="tags"><span>Next.js</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span><span>Prisma</span><span>Playwright</span><span>GitHub Actions</span></div>
-      </div><span class="yr">Cofundador · <br>nov/2026 – atual</span></div>
+        <span class="goto" data-i18n="p_us_go">Ver como a UseStoc funciona →</span>
+      </div><span class="yr" data-i18n="p_us_yr">Cofundador · <br>nov/2026 – atual</span></div>
     </a>
 
-    <a class="pj rv" id="p-veil" href="https://veilcorehq.xyz" target="_blank" rel="noopener" data-cur="Abrir site" data-tags="JavaScript,WebGL,Blockchain,Playwright">
+    <a class="pj rv" id="p-veil" href="https://veilcorehq.xyz" target="_blank" rel="noopener" data-cur="Abrir site" data-cur-en="Open site" data-tags="JavaScript,WebGL,Blockchain,Playwright">
       <div class="media"><div class="in"><video class="always" src="media/veil-we-are-live.mp4" poster="media/veil-we-are-live.jpg" muted loop playsinline preload="none"></video></div></div>
       <div class="pmeta"><div>
         <h3>VEIL</h3>
-        <p>Site de um token na rede Elysium que lê a blockchain ao vivo direto do navegador, dá a cada carteira um nome fácil de reconhecer e detecta padrões entre carteiras. Cena 3D em WebGL feita do zero.</p>
+        <p data-i18n="p_veil">Site de um token na rede Elysium que lê a blockchain ao vivo direto do navegador, dá a cada carteira um nome fácil de reconhecer e detecta padrões entre carteiras. Cena 3D em WebGL feita do zero.</p>
         <div class="tags"><span>JavaScript</span><span>WebGL</span><span>JSON-RPC</span><span>Playwright</span></div>
-      </div><span class="yr">dez/2026</span></div>
+      </div><span class="yr" data-i18n="p_veil_yr">dez/2026</span></div>
     </a>
 
-    <a class="pj rv off" id="p-veyra" href="https://veyravault.online" target="_blank" rel="noopener" data-cur="Abrir site" data-tags="JavaScript,HTML/CSS">
+    <a class="pj rv off" id="p-veyra" href="https://veyravault.online" target="_blank" rel="noopener" data-cur="Abrir site" data-cur-en="Open site" data-tags="JavaScript,HTML/CSS">
       <div class="media"><div class="in art"><div class="mock"><div class="win" style="background:var(--ink);color:#fff">
         <div class="bar" style="border-color:#fff"><i style="border-color:#fff"></i><i style="border-color:#fff"></i><i style="border-color:#fff"></i><small style="color:#aaa">veyravault.online</small></div>
         <div class="in" style="place-items:center;text-align:center">
@@ -238,12 +249,12 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
         </div></div></div></div></div>
       <div class="pmeta"><div>
         <h3>Veyra</h3>
-        <p>Landing page de um conceito de cofre para SOL com assinaturas pós-quânticas. Diagrama animado em SVG, responsiva e acessível por teclado.</p>
+        <p data-i18n="p_vey">Landing page de um conceito de cofre para SOL com assinaturas pós-quânticas. Diagrama animado em SVG, responsiva e acessível por teclado.</p>
         <div class="tags"><span>HTML/CSS</span><span>JavaScript</span><span>SVG</span></div>
       </div><span class="yr">Landing page</span></div>
     </a>
 
-    <a class="pj rv" id="p-mochi" href="https://mocchiscanner.online" target="_blank" rel="noopener" data-cur="Abrir site" data-tags="Next.js,TypeScript,Playwright">
+    <a class="pj rv" id="p-mochi" href="https://mocchiscanner.online" target="_blank" rel="noopener" data-cur="Abrir site" data-cur-en="Open site" data-tags="Next.js,TypeScript,Playwright">
       <div class="media"><div class="in art"><div class="mock"><div class="win">
         <div class="bar"><i></i><i></i><i></i><small>mocchiscanner.online</small></div>
         <div class="in" style="align-content:center;gap:12px">
@@ -256,12 +267,12 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
         </div></div></div><small style="position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--mute)">Ilustração, dados de exemplo</small></div></div>
       <div class="pmeta"><div>
         <h3>Mochi Scanner</h3>
-        <p>Analisa indicadores de risco em tokens Solana e mostra o resultado de forma clara para quem não é técnico.</p>
+        <p data-i18n="p_mochi">Analisa indicadores de risco em tokens Solana e mostra o resultado de forma clara para quem não é técnico.</p>
         <div class="tags"><span>Next.js</span><span>TypeScript</span><span>libSQL</span><span>Playwright</span></div>
-      </div><span class="yr">Aplicação web</span></div>
+      </div><span class="yr" data-i18n="p_mochi_yr">Aplicação web</span></div>
     </a>
 
-    <a class="pj rv off" id="p-buildlab" href="https://github.com/pedroazzyz/buildlab" target="_blank" rel="noopener" data-cur="Ver código" data-tags="JavaScript,HTML/CSS">
+    <a class="pj rv off" id="p-buildlab" href="https://github.com/pedroazzyz/buildlab" target="_blank" rel="noopener" data-cur="Ver código" data-cur-en="View code" data-tags="JavaScript,HTML/CSS">
       <div class="media"><div class="in art"><div class="mock"><div class="win">
         <div class="bar"><i></i><i></i><i></i><small>BuildLab</small></div>
         <div class="in" style="align-content:center">
@@ -272,9 +283,9 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
         </div></div></div></div></div>
       <div class="pmeta"><div>
         <h3>BuildLab</h3>
-        <p>Protótipo educacional com cursos, quizzes, glossário e progresso salvo no próprio navegador.</p>
+        <p data-i18n="p_bl">Protótipo educacional com cursos, quizzes, glossário e progresso salvo no próprio navegador.</p>
         <div class="tags"><span>HTML/CSS</span><span>JavaScript</span><span>localStorage</span></div>
-      </div><span class="yr">Protótipo</span></div>
+      </div><span class="yr" data-i18n="p_bl_yr">Protótipo</span></div>
     </a>
 
   </div>
@@ -322,13 +333,13 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 @media(max-width:860px){.vc{width:80vw}.vc.v{width:56vw}.arr small{display:none}}
 </style>
 <section class="hs" id="videos">
-  <div class="wrap head"><h2 class="split">Vídeos e motion</h2><p>Vídeos que produzi para a UseStoc e para o lançamento da VEIL, em formato vertical e horizontal. Clique num vídeo para assistir com som.</p></div>
+  <div class="wrap head"><h2 class="split" data-i18n="v_h2">Vídeos e motion</h2><p data-i18n="v_p">Vídeos que produzi para a UseStoc e para o lançamento da VEIL, em formato vertical e horizontal. Clique num vídeo para assistir com som.</p></div>
   <div class="wrap ctrl">
-    <div class="vf" id="vf" role="group" aria-label="Filtrar vídeos"><button type="button" aria-pressed="true" data-f="">Todos<span>6</span></button><button type="button" aria-pressed="false" data-f="UseStoc">UseStoc<span>3</span></button><button type="button" aria-pressed="false" data-f="VEIL">VEIL<span>3</span></button></div>
+    <div class="vf" id="vf" role="group" aria-label="Filtrar vídeos"><button type="button" aria-pressed="true" data-f="" data-i18n="v_all">Todos<span>6</span></button><button type="button" aria-pressed="false" data-f="UseStoc">UseStoc<span>3</span></button><button type="button" aria-pressed="false" data-f="VEIL">VEIL<span>3</span></button></div>
     <div class="arr"><small id="vcount">1 / 6</small><button type="button" id="vprev" aria-label="Vídeo anterior">←</button><button type="button" id="vnext" aria-label="Próximo vídeo">→</button></div>
   </div>
-  <div class="track" id="track" data-cur="Arraste" tabindex="0" aria-label="Galeria de vídeos. Arraste para os lados ou use as setas."></div>
-  <div class="wrap"><div class="bar"><i id="hbar"></i></div><p class="dhint">Arraste para os lados ou use as setas <i>→</i></p></div>
+  <div class="track" id="track" data-cur="Arraste" data-cur-en="Drag" tabindex="0" data-i18n-aria="a_track" aria-label="Galeria de vídeos. Arraste para os lados ou use as setas."></div>
+  <div class="wrap"><div class="bar"><i id="hbar"></i></div><p class="dhint" data-i18n="v_hint">Arraste para os lados ou use as setas <i>→</i></p></div>
 </section>
 
 <style>
@@ -351,16 +362,16 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 </style>
 <section class="cap" id="servicos"><div class="wrap grid">
   <div>
-    <p class="lbl rv">O que eu faço</p>
-    <h2 class="split" style="margin-top:18px">Do banco de dados ao vídeo de lançamento.</h2>
-    <p class="intro rv">Procuro vaga de desenvolvimento, estágio, suporte técnico ou QA. E também atendo negócios como freelancer, em Cuiabá ou à distância.</p>
-    <a class="pill blue rv" href="https://wa.me/5565984714556?text=Ol%C3%A1%20Pedro%2C%20vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener">Pedir orçamento no WhatsApp ↗</a>
+    <p class="lbl rv" data-i18n="c_lbl">O que eu faço</p>
+    <h2 class="split" style="margin-top:18px" data-i18n="c_h2">Do banco de dados ao vídeo de lançamento.</h2>
+    <p class="intro rv" data-i18n="c_p">Procuro vaga de desenvolvimento, estágio, suporte técnico ou QA. E também atendo negócios como freelancer, em Cuiabá ou à distância.</p>
+    <a class="pill blue rv" href="https://wa.me/5565984714556?text=Ol%C3%A1%20Pedro%2C%20vi%20seu%20portf%C3%B3lio%20e%20quero%20um%20or%C3%A7amento" target="_blank" rel="noopener" data-i18n="c_btn">Pedir orçamento no WhatsApp ↗</a>
   </div>
   <div class="svc">
-    <a class="sv rv" href="#p-usestoc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><div><h3>Sistemas web</h3><p>Next.js, TypeScript, PostgreSQL e Prisma, com regras de negócio reais.</p></div><span class="ar">→</span></a>
-    <a class="sv rv" href="#p-veyra"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg></span><div><h3>Sites e landing pages</h3><p>Rápidos no celular, com domínio próprio e botão de WhatsApp.</p></div><span class="ar">→</span></a>
-    <a class="sv rv" href="#p-mochi"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg></span><div><h3>Testes e deploy</h3><p>Playwright, GitHub Actions, Vercel e DNS configurados de ponta a ponta.</p></div><span class="ar">→</span></a>
-    <a class="sv rv" href="#videos"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><div><h3>Vídeos de motion</h3><p>Lançamentos e anúncios sincronizados com a música, prontos para postar.</p></div><span class="ar">→</span></a>
+    <a class="sv rv" href="#p-usestoc"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><div data-i18n="sv1"><h3>Sistemas web</h3><p>Next.js, TypeScript, PostgreSQL e Prisma, com regras de negócio reais.</p></div><span class="ar">→</span></a>
+    <a class="sv rv" href="#p-veyra"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg></span><div data-i18n="sv2"><h3>Sites e landing pages</h3><p>Rápidos no celular, com domínio próprio e botão de WhatsApp.</p></div><span class="ar">→</span></a>
+    <a class="sv rv" href="#p-mochi"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg></span><div data-i18n="sv3"><h3>Testes e deploy</h3><p>Playwright, GitHub Actions, Vercel e DNS configurados de ponta a ponta.</p></div><span class="ar">→</span></a>
+    <a class="sv rv" href="#videos"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><div data-i18n="sv4"><h3>Vídeos de motion</h3><p>Lançamentos e anúncios sincronizados com a música, prontos para postar.</p></div><span class="ar">→</span></a>
   </div>
 </div></section>
 
@@ -377,8 +388,8 @@ nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
 @media(max-width:760px){.job{grid-template-columns:1fr;gap:6px}}
 </style>
 <section class="exp" id="experiencia"><div class="wrap">
-  <p class="lbl rv">Trajetória</p>
-  <h2 class="split">Experiência</h2>
+  <p class="lbl rv" data-i18n="e_lbl">Trajetória</p>
+  <h2 class="split" data-i18n="e_h2">Experiência</h2>
   <div id="jobs"></div>
 </div></section>
 
@@ -400,17 +411,17 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin
 @media(max-width:520px){.cts{grid-template-columns:1fr}}
 </style>
 <section class="end" id="contato"><div class="wrap">
-  <p class="lbl" style="color:#9ea3c7">Contato</p>
-  <h2 class="big split" style="margin-top:18px">Vamos <span class="b">conversar?</span></h2>
-  <p class="lead rv">Aberto a vagas de desenvolvimento, estágio, suporte técnico e QA em Cuiabá, híbridas ou remotas, e a projetos de freelance.</p>
+  <p class="lbl" style="color:#9ea3c7" data-i18n="k_lbl">Contato</p>
+  <h2 class="big split" style="margin-top:18px" data-i18n="k_h2">Vamos <span class="b">conversar?</span></h2>
+  <p class="lead rv" data-i18n="k_p">Aberto a vagas de desenvolvimento, estágio, suporte técnico e QA em Cuiabá, híbridas ou remotas, e a projetos de freelance.</p>
   <a class="mag" id="mag" href="https://wa.me/5565984714556" target="_blank" rel="noopener">WhatsApp ↗</a>
   <div class="cts">
-    <div class="ct rv"><small>E-mail</small><b>pedro.sousa.assis@gmail.com</b><button type="button" data-copy="pedro.sousa.assis@gmail.com">Copiar e-mail</button></div>
+    <div class="ct rv"><small>E-mail</small><b>pedro.sousa.assis@gmail.com</b><button type="button" data-copy="pedro.sousa.assis@gmail.com" data-i18n="k_copy">Copiar e-mail</button></div>
     <a class="ct rv" href="https://wa.me/5565984714556" target="_blank" rel="noopener"><small>WhatsApp</small><b>(65) 98471-4556</b></a>
     <a class="ct rv" href="https://github.com/pedroazzyz" target="_blank" rel="noopener"><small>GitHub</small><b>github.com/pedroazzyz</b></a>
-    <a class="ct rv" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener"><small>Currículo</small><b>Abrir PDF ↗</b></a>
+    <a class="ct rv" href="Curriculo_Pedro_Sousa_Assis.pdf" target="_blank" rel="noopener"><small data-i18n="k_cv">Currículo</small><b data-i18n="k_cv2">Abrir PDF ↗</b></a>
   </div>
-  <footer><span>Pedro Sousa Assis · Cuiabá, MT</span><span>Feito à mão com HTML, CSS e JavaScript</span></footer>
+  <footer><span data-i18n="ft1">Pedro Sousa Assis · Cuiabá, MT</span><span data-i18n="ft2">Feito à mão com HTML, CSS e JavaScript</span></footer>
 </div></section>
 
 <style>
@@ -424,6 +435,32 @@ footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin
 
 <script>
 {
+/* ================= i18n (PT/EN) ================= */
+const T = {"nav1": ["Projetos", "Projects"], "nav2": ["Vídeos", "Videos"], "nav3": ["Sobre", "About"], "nav4": ["Experiência", "Experience"], "navcta": ["Vamos conversar", "Let’s talk"], "h_lbl": ["Desenvolvedor web full-stack · Cuiabá, MT", "Full-stack web developer · Cuiabá, Brazil"], "h_p": ["Construo e publico sistemas, sites e vídeos de verdade, do banco de dados ao deploy. Cofundador da UseStoc e estudante de Engenharia de Software.", "I build and ship real systems, websites and videos, from the database to deployment. Co-founder of UseStoc and Software Engineering student."], "h_b1": ["Ver projetos", "View projects"], "h_b2": ["Currículo", "Résumé (PT)"], "h_sc": ["<i></i>Role para explorar", "<i></i>Scroll to explore"], "s_lbl": ["Sobre", "About"], "f1": ["<b>UNIC</b><span>Engenharia de Software, conclusão prevista em jul/2027</span>", "<b>UNIC</b><span>Software Engineering, expected graduation Jul 2027</span>"], "f2": ["<b>UseStoc</b><span>Cofundador de um SaaS B2B de gestão de estoque</span>", "<b>UseStoc</b><span>Co-founder of a B2B inventory management SaaS</span>"], "f3": ["<b>3 sites</b><span>no ar com domínio próprio, além de protótipos</span>", "<b>3 websites</b><span>live on their own domains, plus prototypes</span>"], "f4": ["<b>Suporte</b><span>Experiência com TI e atendimento: falo a língua de quem usa</span>", "<b>Support</b><span>IT support and customer service background: I speak the user’s language</span>"], "p_h2": ["Projetos<sup>05</sup>", "Projects<sup>05</sup>"], "p_badge": ["Projeto principal", "Main project"], "p_us": ["SaaS B2B de gestão de estoque, vendas, compras e previsão de demanda para pequenas e médias empresas. Várias empresas e depósitos por conta, compras com recebimento parcial, alertas de estoque mínimo e sugestões de reposição, com testes unitários, de integração e E2E validados no GitHub Actions. MVP em preparação para lançamento.", "B2B SaaS for inventory, sales, purchasing and demand forecasting for small and mid-sized businesses. Multiple companies and warehouses per account, purchases with partial receiving, minimum-stock alerts and reorder suggestions, with unit, integration and end-to-end tests validated on GitHub Actions. MVP being prepared for launch."], "p_us_go": ["Ver como a UseStoc funciona →", "See how UseStoc works →"], "p_us_yr": ["Cofundador · <br>nov/2026 – atual", "Co-founder · <br>Nov 2026 – present"], "p_veil": ["Site de um token na rede Elysium que lê a blockchain ao vivo direto do navegador, dá a cada carteira um nome fácil de reconhecer e detecta padrões entre carteiras. Cena 3D em WebGL feita do zero.", "Website for a token on the Elysium network that reads the blockchain live from the browser, gives every wallet an easy-to-recognize name and detects patterns between wallets. 3D WebGL scene built from scratch."], "p_veil_yr": ["dez/2026", "Dec 2026"], "p_vey": ["Landing page de um conceito de cofre para SOL com assinaturas pós-quânticas. Diagrama animado em SVG, responsiva e acessível por teclado.", "Landing page for a SOL vault concept with post-quantum signatures. Animated SVG diagram, responsive and keyboard accessible."], "p_mochi": ["Analisa indicadores de risco em tokens Solana e mostra o resultado de forma clara para quem não é técnico.", "Analyzes risk indicators for Solana tokens and presents the result clearly for non-technical users."], "p_mochi_yr": ["Aplicação web", "Web app"], "p_bl": ["Protótipo educacional com cursos, quizzes, glossário e progresso salvo no próprio navegador.", "Educational prototype with courses, quizzes, a glossary and progress saved in the browser."], "p_bl_yr": ["Protótipo", "Prototype"], "v_h2": ["Vídeos e motion", "Videos & motion"], "v_p": ["Vídeos que produzi para a UseStoc e para o lançamento da VEIL, em formato vertical e horizontal. Clique num vídeo para assistir com som.", "Videos I produced for UseStoc and for the VEIL launch, in vertical and horizontal formats. Click a video to watch it with sound."], "v_all": ["Todos<span>6</span>", "All<span>6</span>"], "v_hint": ["Arraste para os lados ou use as setas <i>→</i>", "Drag sideways or use the arrows <i>→</i>"], "c_lbl": ["O que eu faço", "What I do"], "c_h2": ["Do banco de dados ao vídeo de lançamento.", "From the database to the launch video."], "c_p": ["Procuro vaga de desenvolvimento, estágio, suporte técnico ou QA. E também atendo negócios como freelancer, em Cuiabá ou à distância.", "I’m looking for a developer, internship, technical support or QA role. I also work with businesses as a freelancer, locally or remotely."], "c_btn": ["Pedir orçamento no WhatsApp ↗", "Get a quote on WhatsApp ↗"], "sv1": ["<h3>Sistemas web</h3><p>Next.js, TypeScript, PostgreSQL e Prisma, com regras de negócio reais.</p>", "<h3>Web systems</h3><p>Next.js, TypeScript, PostgreSQL and Prisma, with real business rules.</p>"], "sv2": ["<h3>Sites e landing pages</h3><p>Rápidos no celular, com domínio próprio e botão de WhatsApp.</p>", "<h3>Websites & landing pages</h3><p>Fast on mobile, on your own domain, with a WhatsApp button.</p>"], "sv3": ["<h3>Testes e deploy</h3><p>Playwright, GitHub Actions, Vercel e DNS configurados de ponta a ponta.</p>", "<h3>Testing & deployment</h3><p>Playwright, GitHub Actions, Vercel and DNS set up end to end.</p>"], "sv4": ["<h3>Vídeos de motion</h3><p>Lançamentos e anúncios sincronizados com a música, prontos para postar.</p>", "<h3>Motion videos</h3><p>Launches and ads synced to the music, ready to post.</p>"], "e_lbl": ["Trajetória", "Background"], "e_h2": ["Experiência", "Experience"], "k_lbl": ["Contato", "Contact"], "k_h2": ["Vamos <span class=\"b\">conversar?</span>", "Let’s <span class=\"b\">talk.</span>"], "k_p": ["Aberto a vagas de desenvolvimento, estágio, suporte técnico e QA em Cuiabá, híbridas ou remotas, e a projetos de freelance.", "Open to developer, internship, technical support and QA roles in Cuiabá, hybrid or remote, and to freelance projects."], "k_copy": ["Copiar e-mail", "Copy e-mail"], "k_cv": ["Currículo", "Résumé"], "k_cv2": ["Abrir PDF ↗", "Open PDF (in Portuguese) ↗"], "ft1": ["Pedro Sousa Assis · Cuiabá, MT", "Pedro Sousa Assis · Cuiabá, Brazil"], "ft2": ["Feito à mão com HTML, CSS e JavaScript", "Hand-built with HTML, CSS and JavaScript"], "big": ["Eu gosto do ciclo inteiro: entender o problema, modelar os dados, construir a interface, testar e colocar no ar com domínio próprio. Uso IA no dia a dia e sempre reviso o que vai para produção.", "I enjoy the whole cycle: understanding the problem, modeling the data, building the interface, testing and shipping it live on its own domain. I use AI every day and always review what goes to production."], "a_track": ["Galeria de vídeos. Arraste para os lados ou use as setas.", "Video gallery. Drag sideways or use the arrows."], "__title": ["Pedro Sousa Assis — Portfólio", "Pedro Sousa Assis — Portfolio"]};
+const getLang = () => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'pt') return q;
+  try { const s = localStorage.getItem('pa.lang'); if (s === 'en' || s === 'pt') return s; } catch (e) {}
+  return (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+};
+let LANG = getLang();
+const tr = k => (T[k] ? T[k][LANG === 'en' ? 1 : 0] : '');
+const applyLang = (l, fire) => {
+  LANG = l; const en = l === 'en';
+  document.documentElement.lang = en ? 'en' : 'pt-BR';
+  document.querySelectorAll('[data-i18n]').forEach(el => { if (el.__pt == null) el.__pt = el.innerHTML; const v = T[el.dataset.i18n]; el.innerHTML = en ? (v && v[1] != null ? v[1] : el.__pt) : (v && v[0] != null ? v[0] : el.__pt); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { const v = T[el.dataset.i18nAria]; if (v) el.setAttribute('aria-label', v[en ? 1 : 0]); });
+  document.querySelectorAll('[data-cur-en]').forEach(el => { if (!el.dataset.curPt) el.dataset.curPt = el.dataset.cur; el.dataset.cur = en ? el.dataset.curEn : el.dataset.curPt; });
+  if (T.__title) document.title = T.__title[en ? 1 : 0];
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  document.querySelectorAll('a[data-keep-lang]').forEach(a => { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', l); a.href = u.pathname.split('/').pop() + u.search + u.hash; });
+  try { localStorage.setItem('pa.lang', l); } catch (e) {}
+  const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); try { history.replaceState(null, '', u); } catch (e) {} }
+  if (fire) dispatchEvent(new CustomEvent('langchange', { detail: l }));
+};
+applyLang(LANG, false);
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { if (b.dataset.lang !== LANG) applyLang(b.dataset.lang, true); }));
+
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const touch = matchMedia('(hover:none)').matches;
@@ -451,24 +488,26 @@ document.addEventListener('pointerover', e => {
 
 /* ================= nav hide + progress ================= */
 const nav = $('#nav'), prog = $('#prog'); let ly = scrollY;
-addEventListener('scroll', () => { const y = scrollY, max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`; nav.classList.toggle('hide', y > ly && y > 160); ly = y; }, { passive: true });
+addEventListener('scroll', () => { const y = scrollY, max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`; nav.classList.toggle('hide', y > ly && y > 160); nav.classList.toggle('solid', y > 40); ly = y; }, { passive: true });
 
 /* ================= headings: words rise ================= */
-$$('.split').forEach(el => {
+const splitEl = el => {
   const walk = node => [...node.childNodes].forEach(n => {
     if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; } const w = document.createElement('span'); w.className = 'w'; const i = document.createElement('span'); i.textContent = t; w.appendChild(i); f.appendChild(w); }); n.replaceWith(f); }
     else if (n.nodeType === 1 && n.tagName !== 'SUP') walk(n);
   });
   walk(el); el.querySelectorAll('.w>span').forEach((s, i) => s.style.setProperty('--d', i * .07 + 's'));
-});
+};
+$$('.split').forEach(splitEl);
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add('in'); io.unobserve(t); if (t.classList.contains('split')) setTimeout(() => t.querySelectorAll('.w').forEach(w => w.classList.add('done')), 1800); } }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
 $$('.split,.rv').forEach(el => io.observe(el));
 $$('.facts,.cts,.svc').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i * .08 + 's')));
 
 /* ================= statement: words light up with scroll ================= */
-const big = $('#big'); const blue = ['inteiro:', 'produção.', 'ar'];
-big.innerHTML = big.textContent.split(' ').map(w => `<span class="wd${blue.includes(w) ? ' bl' : ''}">${w}</span>`).join(' ');
-const wds = [...big.querySelectorAll('.wd')];
+const big = $('#big'); let wds = [];
+const buildBig = () => { const blue = LANG === 'en' ? ['whole', 'production.', 'live'] : ['inteiro:', 'produção.', 'ar'];
+  big.innerHTML = tr('big').split(' ').map(w => `<span class="wd${blue.includes(w) ? ' bl' : ''}">${w}</span>`).join(' '); wds = [...big.querySelectorAll('.wd')]; };
+buildBig();
 const lightUp = () => { const r = big.getBoundingClientRect(), p = clamp((innerHeight * .85 - r.top) / (r.height + innerHeight * .35), 0, 1), n = Math.round(p * wds.length); wds.forEach((w, i) => w.classList.toggle('on', i < n)); };
 addEventListener('scroll', lightUp, { passive: true }); lightUp();
 
@@ -479,11 +518,13 @@ $$('.pj').forEach(pj => { const v = pj.querySelector('video:not(.always)'); cons
 });
 const vio = new IntersectionObserver(es => es.forEach(e => { const v = e.target.querySelector('video.always'); if (!v) return; if (e.isIntersecting && touch) v.play().catch(() => {}); else if (!e.isIntersecting) v.pause(); }), { threshold: .4 });
 $$('.pj').forEach(p => vio.observe(p));
-const TECH = ['Todos', 'Next.js', 'TypeScript', 'JavaScript', 'PostgreSQL', 'Playwright', 'WebGL'];
-const chips = $('#chips'); chips.innerHTML = TECH.map((t, i) => `<button class="chip" type="button" aria-pressed="${i === 0}">${t}</button>`).join('');
-chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const t = b.textContent;
+const TECH = ['*', 'Next.js', 'TypeScript', 'JavaScript', 'PostgreSQL', 'Playwright', 'WebGL'];
+const chips = $('#chips');
+const renderChips = () => { chips.innerHTML = TECH.map((t, i) => `<button class="chip" type="button" data-t="${t}" aria-pressed="${i === 0}">${t === '*' ? (LANG === 'en' ? 'All' : 'Todos') : t}</button>`).join(''); $$('.pj').forEach(p => p.classList.remove('dim')); };
+renderChips();
+chips.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; const t = b.dataset.t;
   chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c === b)));
-  $$('.pj').forEach(p => p.classList.toggle('dim', t !== 'Todos' && !p.dataset.tags.split(',').includes(t))); });
+  $$('.pj').forEach(p => p.classList.toggle('dim', t !== '*' && !p.dataset.tags.split(',').includes(t))); });
 // parallax on project media
 const pmed = $$('.pj .media .in');
 const para = () => pmed.forEach(m => { const r = m.parentElement.getBoundingClientRect(); const k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; m.style.translate = `0 ${k * -26}px`; });
@@ -491,15 +532,19 @@ addEventListener('scroll', para, { passive: true }); para();
 
 /* ================= videos: pinned horizontal scroll ================= */
 const VIDS = [
-  ['usestoc-indicadores', 'UseStoc', 'Indicadores', 'Painel de indicadores e recomendação de compra, para redes sociais.', 1],
-  ['usestoc-previsao', 'UseStoc', 'Previsão de demanda', 'Previsão de 7, 30 e 90 dias. Feito quando o produto ainda se chamava StockMind AI.', 0],
-  ['usestoc-visao', 'UseStoc', 'Nossa visão', 'Apresentação da proposta da empresa.', 1],
-  ['veil-we-are-live', 'VEIL', 'We are now live', 'Anúncio de lançamento com cada corte nas batidas da música.', 0],
-  ['veil-bundle-25s', 'VEIL', 'Shadow Links', 'Explica como o site detecta carteiras ligadas. Trilha original.', 0],
-  ['veil-teaser', 'VEIL', 'Teaser', 'Apresentação de 30 segundos com cenas do próprio site.', 0]
+  ['usestoc-indicadores', 'UseStoc', ['Indicadores', 'Dashboard'], ['Painel de indicadores e recomendação de compra, para redes sociais.', 'Dashboard metrics and purchase recommendation, for social media.'], 1],
+  ['usestoc-previsao', 'UseStoc', ['Previsão de demanda', 'Demand forecast'], ['Previsão de 7, 30 e 90 dias. Feito quando o produto ainda se chamava StockMind AI.', '7, 30 and 90-day forecast. Made when the product was still called StockMind AI.'], 0],
+  ['usestoc-visao', 'UseStoc', ['Nossa visão', 'Our vision'], ['Apresentação da proposta da empresa.', 'Presentation of the company’s value proposition.'], 1],
+  ['veil-we-are-live', 'VEIL', ['We are now live', 'We are now live'], ['Anúncio de lançamento com cada corte nas batidas da música.', 'Launch announcement with every cut on the beat.'], 0],
+  ['veil-bundle-25s', 'VEIL', ['Shadow Links', 'Shadow Links'], ['Explica como o site detecta carteiras ligadas. Trilha original.', 'Explains how the site detects linked wallets. Original soundtrack.'], 0],
+  ['veil-teaser', 'VEIL', ['Teaser', 'Teaser'], ['Apresentação de 30 segundos com cenas do próprio site.', '30-second teaser with scenes from the site itself.'], 0]
 ];
 const track = $('#track');
-track.innerHTML = VIDS.map(([f, tag, t, d, v]) => `<div class="vc${v ? ' v' : ''}" data-tag="${tag}" data-src="media/${f}.mp4" data-cur="Assistir"><div class="m"><video src="media/${f}.mp4" poster="media/${f}.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><span class="tg">${tag}</span><h3>${t}</h3><p>${d}</p></div>`).join('');
+const renderVids = () => { const L = LANG === 'en' ? 1 : 0;
+  track.innerHTML = VIDS.map(([f, tag, t, d, v]) => `<div class="vc${v ? ' v' : ''}" data-tag="${tag}" data-src="media/${f}.mp4" data-cur="${L ? 'Watch' : 'Assistir'}"><div class="m"><video src="media/${f}.mp4" poster="media/${f}.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><span class="tg">${tag}</span><h3>${t[L]}</h3><p>${d[L]}</p></div>`).join('');
+  $$('.vc').forEach(c => { const v = c.querySelector('video'); c.addEventListener('mouseenter', () => v.play().catch(() => {})); c.addEventListener('mouseleave', () => v.pause()); });
+  $$('#vf button').forEach((x, i) => x.setAttribute('aria-pressed', String(i === 0))); track.scrollLeft = 0; };
+renderVids();
 const hbar = $('#hbar'), cards = () => $$('.vc:not(.hide)');
 const upd = () => { const max = track.scrollWidth - track.clientWidth, p = max > 0 ? track.scrollLeft / max : 0, vis = track.clientWidth / track.scrollWidth;
   hbar.style.width = Math.max(8, vis * 100) + '%'; hbar.style.marginLeft = (p * (100 - Math.max(8, vis * 100))) + '%';
@@ -527,7 +572,6 @@ $('#vf').addEventListener('click', e => { const b = e.target.closest('button'); 
   const f = b.dataset.f; $$('.vc').forEach(c => c.classList.toggle('hide', !!f && c.dataset.tag !== f)); track.scrollTo({ left: 0 }); upd();
   cards().forEach((c, i) => c.animate([{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.75,.15,1)', fill: 'backwards' })); });
 setTimeout(upd, 300);
-$$('.vc').forEach(c => { const v = c.querySelector('video'); c.addEventListener('mouseenter', () => v.play().catch(() => {})); c.addEventListener('mouseleave', () => v.pause()); });
 const lbx = $('#lbx');
 track.addEventListener('click', e => { if (moved > 5) return; const c = e.target.closest('.vc'); if (!c) return; lbx.querySelector('video')?.remove(); const v = document.createElement('video'); v.src = c.dataset.src; v.controls = true; v.playsInline = true; v.autoplay = true; lbx.appendChild(v); lbx.classList.add('on'); v.play().catch(() => {}); });
 const closeL = () => { lbx.classList.remove('on'); const v = lbx.querySelector('video'); if (v) { v.pause(); setTimeout(() => v.remove(), 300); } };
@@ -536,14 +580,22 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeL(); });
 
 /* ================= experience ================= */
 const JOBS = [
-  ['UseStoc', 'Cofundador', 'nov/2026 – atual', 'Desenvolvimento do produto em equipe: modelagem de dados, telas, testes automatizados e contato com possíveis clientes.'],
-  ['MC Franqueadora', 'Suporte de TI', 'set/2026 – out/2026', 'Suporte a franqueados: triagem e abertura de chamados, documentação de ocorrências e encaminhamento técnico.'],
-  ['Crefisa', 'Jovem Aprendiz', 'nov/2024 – jun/2026', 'Atendimento presencial e online, suporte técnico básico e controle de notas fiscais e despesas em Excel.'],
-  ['McDonald’s', 'Atendente', 'jul/2024 – set/2024', 'Atendimento ao cliente, organização de estoque e trabalho em equipe sob pressão.'],
-  ['UNIC', 'Engenharia de Software', 'jan/2024 – jul/2027', 'Graduação em andamento. Cursos: Python (45h), Gestão de Projetos (60h), Excel (8h), Inglês (120h).']
+  ['UseStoc', ['Cofundador', 'Co-founder'], ['nov/2026 – atual', 'Nov 2026 – present'], ['Desenvolvimento do produto em equipe: modelagem de dados, telas, testes automatizados e contato com possíveis clientes.', 'Building the product as a team: data modeling, screens, automated tests and talking to prospective customers.']],
+  ['MC Franqueadora', ['Suporte de TI', 'IT Support'], ['set/2026 – out/2026', 'Sep 2026 – Oct 2026'], ['Suporte a franqueados: triagem e abertura de chamados, documentação de ocorrências e encaminhamento técnico.', 'Supporting franchisees: ticket triage, incident documentation and technical escalation.']],
+  ['Crefisa', ['Jovem Aprendiz', 'Apprentice'], ['nov/2024 – jun/2026', 'Nov 2024 – Jun 2026'], ['Atendimento presencial e online, suporte técnico básico e controle de notas fiscais e despesas em Excel.', 'In-person and online customer service, basic technical support, and invoice and expense tracking in Excel.']],
+  ['McDonald’s', ['Atendente', 'Crew member'], ['jul/2024 – set/2024', 'Jul 2024 – Sep 2024'], ['Atendimento ao cliente, organização de estoque e trabalho em equipe sob pressão.', 'Customer service, stock organization and teamwork under pressure.']],
+  ['UNIC', ['Engenharia de Software', 'Software Engineering'], ['jan/2024 – jul/2027', 'Jan 2024 – Jul 2027'], ['Graduação em andamento. Cursos: Python (45h), Gestão de Projetos (60h), Excel (8h), Inglês (120h).', 'Bachelor’s in progress. Courses: Python (45h), Project Management (60h), Excel (8h), English (120h).']]
 ];
-$('#jobs').innerHTML = JOBS.map(j => `<div class="job rv"><div><h3>${j[0]}</h3><time>${j[2]}</time></div><span class="r">${j[1]}</span><p>${j[3]}</p></div>`).join('');
-$$('#jobs .rv').forEach((el, i) => { el.style.setProperty('--d', i * .06 + 's'); io.observe(el); });
+const renderJobs = initial => { const L = LANG === 'en' ? 1 : 0;
+  $('#jobs').innerHTML = JOBS.map(j => `<div class="job rv${initial ? '' : ' in'}"><div><h3>${j[0]}</h3><time>${j[2][L]}</time></div><span class="r">${j[1][L]}</span><p>${j[3][L]}</p></div>`).join('');
+  if (initial) $$('#jobs .rv').forEach((el, i) => { el.style.setProperty('--d', i * .06 + 's'); io.observe(el); }); };
+renderJobs(true);
+
+/* ================= language change: rebuild dynamic parts ================= */
+addEventListener('langchange', () => {
+  $$('.split[data-i18n]').forEach(el => { splitEl(el); if (el.classList.contains('in')) el.querySelectorAll('.w').forEach(w => w.classList.add('done')); });
+  buildBig(); lightUp(); renderChips(); renderVids(); upd(); renderJobs(false);
+});
 
 /* ================= magnetic button + copy ================= */
 const mag = $('#mag');

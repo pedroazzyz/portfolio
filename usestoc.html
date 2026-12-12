@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como a UseStoc funciona — Pedro Sousa Assis</title>
+<meta name="description" content="Estudo de caso da UseStoc, SaaS B2B de gestão de estoque: fluxo, módulos, cálculo de reposição, decisões técnicas e testes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0b0b0c;--mute:#6b6e78;--line:#e6e7ec;--soft:#f2f3f7;--blue:#1f3bff;--navy:#070b3d;--ease:cubic-bezier(.2,.75,.15,1)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:600;letter-spacing:-.045em;line-height:.98;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.pill{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;font:500 15px Inter,sans-serif;background:var(--soft);color:var(--ink);border:0;cursor:pointer;transition:background .25s,color .25s}
+.pill:hover{background:var(--ink);color:#fff}
+.pill.blue{background:var(--blue);color:#fff}.pill.blue:hover{background:var(--ink)}
+.pill.ink{background:var(--ink);color:#fff}.pill.ink:hover{background:var(--blue)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lbl{font:500 14px Inter,sans-serif;color:var(--mute);display:flex;align-items:center;gap:10px;margin:0}
+.lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .1em .14em .04em;margin:0 -.1em -.14em -.04em}
+.w.done{overflow:visible}
+.w>span{display:inline-block;transform:translateY(110%);transition:transform 1s var(--ease);transition-delay:var(--d,0s)}
+.in .w>span{transform:none}
+.rv{opacity:0;transform:translateY(36px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+section{padding:clamp(80px,10vw,140px) 0}
+h2.sec{font-size:clamp(40px,6vw,88px);margin-top:18px}
+.lead{font-size:clamp(17px,1.5vw,20px);color:#3a3c44;max-width:60ch;margin:22px 0 0}
+#prog{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--blue);transform-origin:0 50%;transform:scaleX(0);z-index:70}
+nav{position:fixed;left:0;right:0;top:0;z-index:50;transition:transform .5s var(--ease)}
+nav.hide{transform:translateY(-110%)}
+nav{transition:transform .5s var(--ease),background .3s}
+nav.solid{background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 #0b0b0c0f}
+.ins{grid-template-columns:1fr 1fr}
+@media(max-width:1100px){.ins{grid-template-columns:1fr}}
+
+nav .wrap{display:flex;align-items:center;gap:14px;height:84px}
+.logo{font:600 21px "Inter Tight",sans-serif;letter-spacing:-.04em;display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--blue)}
+.back{display:inline-flex;align-items:center;gap:8px;background:rgba(242,243,247,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:11px 18px;font:500 14.5px Inter,sans-serif;transition:background .2s,color .2s}
+.back:hover{background:var(--ink);color:#fff}
+#cur{position:fixed;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--blue);pointer-events:none;z-index:80;display:grid;place-items:center;transition:width .35s var(--ease),height .35s var(--ease),margin .35s var(--ease),background .3s;font:600 13px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden}
+#cur span{opacity:0;transition:opacity .2s}
+#cur.lab{width:96px;height:96px;margin:-48px 0 0 -48px}#cur.lab span{opacity:1}
+#cur.hov{width:44px;height:44px;margin:-22px 0 0 -22px;background:#1f3bff33}
+@media(hover:none){#cur{display:none}}
+@media(max-width:720px){.back span{display:none}}
+
+.lang{display:flex;gap:2px;background:rgba(242,243,247,.85);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:4px}
+.lang button{display:flex;align-items:center;gap:7px;border:0;background:none;padding:7px 11px;border-radius:999px;font:600 13px Inter,sans-serif;cursor:pointer;color:var(--mute);transition:background .25s,color .25s,box-shadow .25s}
+.lang button:hover{color:var(--ink)}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px #0b0b0c1f}
+.lang svg{width:20px;height:14px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0b0b0c1a}
+@media(max-width:520px){.lang span{display:none}.lang button{padding:8px 9px}nav .pill.blue{display:none}}
+@media(max-width:520px){nav .back{padding:11px 14px}}
+</style>
+</head>
+<body>
+<div id="prog"></div><div id="cur"><span></span></div>
+<nav id="nav"><div class="wrap">
+  <a class="logo" href="index.html" data-keep-lang><i></i>Pedro Assis</a>
+  <a class="back" href="index.html#projetos" data-keep-lang>← <span data-i18n="n_back">Voltar ao portfólio</span></a>
+  <div class="lang" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-pressed="true" aria-label="Português"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#009c3b"/><path d="M10 1.6 18.4 7 10 12.4 1.6 7z" fill="#ffdf00"/><circle cx="10" cy="7" r="3.3" fill="#002776"/><path d="M6.8 6.3c2.2-.5 4.6-.2 6.5 1" stroke="#fff" stroke-width=".7" fill="none"/></svg><span>PT</span></button><button type="button" data-lang="en" aria-pressed="false" aria-label="English"><svg viewBox="0 0 20 14" aria-hidden="true"><rect width="20" height="14" fill="#fff"/><g fill="#b22234"><rect y="0" width="20" height="1.08"/><rect y="2.15" width="20" height="1.08"/><rect y="4.3" width="20" height="1.08"/><rect y="6.46" width="20" height="1.08"/><rect y="8.62" width="20" height="1.08"/><rect y="10.77" width="20" height="1.08"/><rect y="12.92" width="20" height="1.08"/></g><rect width="8.6" height="7.54" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.4" r=".45"/><circle cx="3.6" cy="1.4" r=".45"/><circle cx="5.6" cy="1.4" r=".45"/><circle cx="7.4" cy="1.4" r=".45"/><circle cx="2.6" cy="3.1" r=".45"/><circle cx="4.6" cy="3.1" r=".45"/><circle cx="6.6" cy="3.1" r=".45"/><circle cx="1.6" cy="4.8" r=".45"/><circle cx="3.6" cy="4.8" r=".45"/><circle cx="5.6" cy="4.8" r=".45"/><circle cx="7.4" cy="4.8" r=".45"/><circle cx="2.6" cy="6.4" r=".45"/><circle cx="4.6" cy="6.4" r=".45"/><circle cx="6.6" cy="6.4" r=".45"/></g></svg><span>EN</span></button></div>
+</div></nav>
+
+<style>
+.uhero{padding:clamp(150px,18vw,220px) 0 clamp(60px,8vw,100px);background:radial-gradient(120% 90% at 80% 10%,#fff 0%,#f4f5fa 60%,#eceef6 100%)}
+.uhero h1{font-size:clamp(52px,9.5vw,150px);letter-spacing:-.055em;margin-top:22px}
+.uhero h1 .b{color:var(--blue)}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(40px,5vw,64px)}
+.meta div{background:#fff;border-radius:20px;padding:18px 20px;box-shadow:0 1px 0 var(--line)}
+.meta small{display:block;color:var(--mute);font-size:13.5px}
+.meta b{font:600 18px "Inter Tight",sans-serif;letter-spacing:-.02em}
+@media(max-width:860px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="uhero"><div class="wrap">
+  <p class="lbl rv" data-i18n="h_lbl">Projeto principal · Estudo de caso</p>
+  <h1 class="split" data-i18n="h_t">Como a <span class="b">UseStoc</span> funciona</h1>
+  <p class="lead rv" data-i18n="h_p">A UseStoc é um SaaS B2B de gestão de estoque para pequenas e médias empresas. Ela junta num só lugar o cadastro de produtos, compras, vendas, vários depósitos e uma previsão que sugere quanto comprar de cada produto. Nesta página eu explico como o sistema funciona por dentro.</p>
+  <div class="meta">
+    <div class="rv"><small data-i18n="m1s">Meu papel</small><b data-i18n="m1b">Cofundador, programação</b></div>
+    <div class="rv"><small data-i18n="m2s">Status</small><b data-i18n="m2b">Versão 1.0 RC1, beta em preparação</b></div>
+    <div class="rv"><small>Stack</small><b>Next.js · TypeScript · PostgreSQL</b></div>
+    <div class="rv"><small data-i18n="m4s">Idioma do produto</small><b data-i18n="m4b">Português (pt-BR)</b></div>
+  </div>
+</div></header>
+
+<style>
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(30px,6vw,96px);align-items:start}
+.pains{display:grid;gap:12px}
+.pain{display:flex;gap:16px;align-items:flex-start;background:var(--soft);border-radius:20px;padding:20px 22px}
+.pain i{flex:none;width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;color:#e5484d}
+.pain.ok i{color:#1fbf6a}
+.pain b{display:block;font:600 19px "Inter Tight",sans-serif;letter-spacing:-.02em}
+.pain span{color:var(--mute);font-size:15px}
+@media(max-width:860px){.prob{grid-template-columns:1fr}}
+</style>
+<section><div class="wrap prob">
+  <div>
+    <p class="lbl rv" data-i18n="p_lbl">O problema</p>
+    <h2 class="sec split" data-i18n="p_t">Estoque controlado em planilha e de cabeça.</h2>
+    <p class="lead rv" data-i18n="p_p">Em muitas empresas pequenas, a informação fica espalhada entre planilhas, cadernos e conversas. Ninguém sabe ao certo quanto tem de cada produto, em qual depósito, nem quando comprar de novo.</p>
+  </div>
+  <div class="pains">
+    <div class="pain rv"><i>×</i><div><b data-i18n="pa1">Informações espalhadas</b><span data-i18n="pa1s">Saldo numa planilha, pedidos no WhatsApp, preços de fornecedor na memória.</span></div></div>
+    <div class="pain rv"><i>×</i><div><b data-i18n="pa2">Processos complicados</b><span data-i18n="pa2s">Receber uma compra pela metade ou cancelar uma venda bagunça o saldo.</span></div></div>
+    <div class="pain rv"><i>×</i><div><b data-i18n="pa3">Decisões sem clareza</b><span data-i18n="pa3s">Compra-se demais de um produto e falta outro.</span></div></div>
+    <div class="pain ok rv"><i>✓</i><div><b data-i18n="pa4">A UseStoc</b><span data-i18n="pa4s">Um sistema só, com o saldo calculado a partir de cada movimentação e uma sugestão de compra baseada nas vendas reais.</span></div></div>
+  </div>
+</div></section>
+
+<style>
+.flowsec{background:var(--ink);color:#fff}
+.flowsec .lead{color:#a9abb5}
+.flow{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,64px)}
+.flow::before{content:"";position:absolute;left:4%;right:4%;top:34px;height:2px;background:#ffffff22}
+.flow .lnk{position:absolute;left:4%;top:34px;height:2px;width:0;background:var(--blue);transition:width 1.6s var(--ease)}
+.flow.in .lnk{width:92%}
+.st{position:relative;background:#ffffff0d;border:1px solid #ffffff1a;border-radius:22px;padding:66px 20px 22px;cursor:default;transition:background .3s,transform .5s var(--ease),border-color .3s}
+.st:hover,.st.on{background:var(--blue);border-color:var(--blue);transform:translateY(-6px)}
+.st .n{position:absolute;top:14px;left:20px;width:42px;height:42px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;font:700 16px "Inter Tight",sans-serif}
+.st h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.03em}
+.st p{margin:10px 0 0;color:#c9cbd4;font-size:14.5px}
+.st:hover p,.st.on p{color:#e6e9ff}
+.loop{margin-top:22px;display:flex;align-items:center;gap:12px;color:#a9abb5;font-size:15px}
+.loop svg{flex:none}
+@media(max-width:980px){.flow{grid-template-columns:1fr 1fr}.flow::before,.flow .lnk{display:none}}
+@media(max-width:560px){.flow{grid-template-columns:1fr}}
+</style>
+<section class="flowsec"><div class="wrap">
+  <p class="lbl rv" style="color:#a9abb5" data-i18n="f_lbl">O fluxo</p>
+  <h2 class="sec split" data-i18n="f_t">Do cadastro à sugestão de compra.</h2>
+  <p class="lead rv" data-i18n="f_p">Tudo gira em torno de uma ideia: o estoque não é um número que alguém digita, é a soma de todas as entradas e saídas registradas. Passe o mouse em cada etapa.</p>
+  <div class="flow" id="flow">
+    <span class="lnk"></span>
+    <div class="st rv"><span class="n">1</span><h3 data-i18n="s1">Cadastro</h3><p data-i18n="s1p">Produtos com variantes e SKU, depósitos e fornecedores, com custo, prazo de entrega, pedido mínimo e múltiplo de compra.</p></div>
+    <div class="st rv"><span class="n">2</span><h3 data-i18n="s2">Compras</h3><p data-i18n="s2p">Pedido ao fornecedor. O recebimento pode ser parcial, e só o que chega de fato entra no estoque.</p></div>
+    <div class="st rv"><span class="n">3</span><h3 data-i18n="s3">Estoque</h3><p data-i18n="s3p">Cada entrada, saída ou ajuste vira uma movimentação com tipo, motivo e responsável. O saldo é a soma delas.</p></div>
+    <div class="st rv"><span class="n">4</span><h3 data-i18n="s4">Vendas</h3><p data-i18n="s4p">Rascunho, confirmação e cancelamento. Cancelar uma venda confirmada devolve o estoque com um movimento inverso.</p></div>
+    <div class="st rv"><span class="n">5</span><h3 data-i18n="s5">Previsão</h3><p data-i18n="s5p">Com base nas vendas confirmadas, o sistema sugere quanto comprar. Uma pessoa revisa antes de criar o pedido.</p></div>
+  </div>
+  <p class="loop rv"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5d73ff" stroke-width="2"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.2L3 16M3 21v-5h5"/></svg><span data-i18n="loop">A sugestão vira um novo pedido de compra, e o ciclo recomeça.</span></p>
+</div></section>
+
+<style>
+.mods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,64px)}
+.md{background:var(--soft);border-radius:22px;padding:24px;transition:background .3s,color .3s,transform .5s var(--ease)}
+.md:hover{background:var(--ink);color:#fff;transform:translateY(-4px)}
+.md:hover p{color:#c9cbd4}
+.md .ic{width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;margin-bottom:18px;color:var(--blue)}
+.md h3{font-size:24px;letter-spacing:-.03em}
+.md p{margin:8px 0 0;color:#3a3c44;font-size:15px;transition:color .3s}
+@media(max-width:980px){.mods{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.mods{grid-template-columns:1fr}}
+</style>
+<section><div class="wrap">
+  <p class="lbl rv" data-i18n="md_lbl">Módulos</p>
+  <h2 class="sec split" data-i18n="md_t">O que tem dentro.</h2>
+  <div class="mods">
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span><h3 data-i18n="m_a">Produtos</h3><p data-i18n="m_ap">Catálogo com variantes, SKU, unidade e categoria, com paginação feita no servidor.</p></div>
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><h3 data-i18n="m_b">Fornecedores</h3><p data-i18n="m_bp">Para cada produto: custo, prazo de entrega, pedido mínimo, múltiplo de compra e código do fornecedor.</p></div>
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10 12 4l9 6v10H3z"/><path d="M8 20v-6h8v6"/></svg></span><h3 data-i18n="m_c">Depósitos</h3><p data-i18n="m_cp">Vários locais por empresa, cada um com seu saldo, estoque mínimo e estoque de segurança por produto.</p></div>
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.5 11h11L21 8H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg></span><h3 data-i18n="m_d">Compras e vendas</h3><p data-i18n="m_dp">Pedidos com recebimento parcial, vendas com rascunho, confirmação e cancelamento.</p></div>
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><h3 data-i18n="m_e">Previsões e relatórios</h3><p data-i18n="m_ep">Sugestão de reposição, vendas dos últimos 7, 30 ou 90 dias e exportação em CSV de até 10.000 linhas.</p></div>
+    <div class="md rv"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.7 2.5 3 5.2"/></svg></span><h3 data-i18n="m_f">Equipe e acesso</h3><p data-i18n="m_fp">Convites por e-mail e três perfis: Administrador, Gerente e Operador. Importação de até 1.000 linhas por CSV.</p></div>
+  </div>
+</div></section>
+
+<style>
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:clamp(40px,5vw,64px)}
+.ins{display:grid;gap:14px}
+.in2{background:var(--soft);border-radius:18px;padding:16px 18px}
+.in2 label{display:flex;justify-content:space-between;gap:12px;font-weight:500;font-size:15px}
+.in2 label output{font:600 17px "Inter Tight",sans-serif;color:var(--blue)}
+.in2 small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.in2 input{width:100%;margin-top:10px;accent-color:var(--blue);height:24px;cursor:pointer}
+.res{position:sticky;top:110px;background:var(--navy);color:#fff;border-radius:26px;padding:clamp(24px,3vw,36px)}
+.res small{color:#9ea3c7;font-size:14px}
+.res .big{font:600 clamp(64px,8vw,112px)/1 "Inter Tight",sans-serif;letter-spacing:-.05em;margin:8px 0 4px;display:flex;align-items:baseline;gap:12px}
+.res .big span{font:500 18px Inter,sans-serif;letter-spacing:0;color:#9ea3c7}
+.res .why{color:#d6d9f2;font-size:15px;min-height:3em}
+.formula{margin-top:20px;background:#ffffff0f;border-radius:16px;padding:16px 18px;font:500 14px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c9cdf0;overflow-x:auto}
+.formula b{color:#fff;font-weight:600}
+.formula em{font-style:normal;color:#8ea0ff}
+.bar2{display:flex;height:16px;border-radius:99px;overflow:hidden;background:#ffffff14;margin-top:18px}
+.bar2 i{display:block;height:100%;transition:width .4s var(--ease)}
+.leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:#b9bdd9}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+@media(max-width:900px){.calc{grid-template-columns:1fr}.res{position:relative;top:0}}
+</style>
+<section style="background:var(--soft)" id="calc"><div class="wrap">
+  <p class="lbl rv" data-i18n="c_lbl">A previsão, na prática</p>
+  <h2 class="sec split" data-i18n="c_t">Quanto comprar? Teste o cálculo.</h2>
+  <p class="lead rv" data-i18n="c_p">Esta é a mesma regra que o sistema usa para cada produto em cada depósito. Mexa nos valores e veja a sugestão mudar.</p>
+  <div class="calc">
+    <div class="ins" id="ins"></div>
+    <div class="res rv">
+      <small data-i18n="r_s">Sugestão de compra</small>
+      <div class="big"><b id="sug">0</b><span data-i18n="r_u">unidades</span></div>
+      <p class="why" id="why"></p>
+      <div class="bar2" id="bar2"></div>
+      <div class="leg" id="leg"></div>
+      <div class="formula" id="formula"></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.eng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:clamp(40px,5vw,64px)}
+.eg{border-top:1px solid var(--line);padding:26px 4px 10px;display:grid;grid-template-columns:24px minmax(0,1fr);gap:16px}
+.eg .k{padding-top:12px}.eg .k i{display:block;width:12px;height:12px;border-radius:50%;background:var(--blue)}
+.eg h3{font-size:clamp(22px,2vw,28px);letter-spacing:-.03em}
+.eg p{margin:8px 0 0;color:#3a3c44}
+@media(max-width:860px){.eng{grid-template-columns:1fr}}
+</style>
+<section><div class="wrap">
+  <p class="lbl rv" data-i18n="e_lbl">Decisões técnicas</p>
+  <h2 class="sec split" data-i18n="e_t">O que impede o estoque de ficar errado.</h2>
+  <div class="eng">
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e1">Várias empresas, dados separados</h3><p data-i18n="e1p">Cada tabela guarda a empresa junto com o registro, e as chaves compostas impedem, no próprio banco, que um pedido de uma empresa aponte para o produto ou depósito de outra.</p></div></div>
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e2">Operações ao mesmo tempo</h3><p data-i18n="e2p">Toda escrita roda numa transação que trava a empresa no PostgreSQL. Duas vendas simultâneas do mesmo produto não deixam o saldo inconsistente.</p></div></div>
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e3">Histórico que não se perde</h3><p data-i18n="e3p">O saldo vem das movimentações, cada uma com tipo, motivo e autor. Nada é sobrescrito: cancelar uma venda cria o movimento contrário.</p></div></div>
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e4">Sem duplicar por clique duplo</h3><p data-i18n="e4p">Cada operação leva uma chave única. Se o mesmo pedido chegar duas vezes, o sistema reconhece e não registra de novo.</p></div></div>
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e5">Permissão conferida no servidor</h3><p data-i18n="e5p">O perfil do usuário é verificado de novo dentro de cada transação. Se o acesso dele mudar no meio do uso, a operação é recusada.</p></div></div>
+    <div class="eg rv"><span class="k"><i></i></span><div><h3 data-i18n="e6">Segurança e recuperação</h3><p data-i18n="e6p">A aplicação usa uma conta de banco com privilégios restritos, os convites guardam o token só como hash, há limite de tentativas e um procedimento de backup e restauração validado.</p></div></div>
+  </div>
+</div></section>
+
+<style>
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.checks{display:grid;gap:10px;margin-top:6px}
+.ck{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;padding:16px 18px;font-weight:500}
+.ck i{flex:none;width:30px;height:30px;border-radius:50%;background:#1fbf6a22;color:#11924f;display:grid;place-items:center;font-style:normal;font-weight:700}
+.lim{margin-top:26px;background:#fff;border-radius:20px;padding:20px 22px;border:1px dashed #c9ccd8}
+.lim b{font:600 18px "Inter Tight",sans-serif}
+.lim ul{margin:10px 0 0;padding-left:18px;color:#3a3c44}
+.lim li{margin:4px 0}
+.chipsx{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chipsx span{background:#fff;border-radius:999px;padding:7px 14px;font:500 14px Inter,sans-serif}
+@media(max-width:860px){.qa{grid-template-columns:1fr}}
+</style>
+<section style="background:var(--soft)"><div class="wrap qa">
+  <div>
+    <p class="lbl rv" data-i18n="q_lbl">Qualidade</p>
+    <h2 class="sec split" data-i18n="q_t">Testado antes de ir pro ar.</h2>
+    <p class="lead rv" data-i18n="q_p">Cada mudança passa por verificações automáticas no GitHub Actions, sem acesso a segredos de produção.</p>
+    <div class="chipsx rv"><span>Next.js</span><span>React</span><span>TypeScript</span><span>PostgreSQL</span><span>Prisma</span><span>Better Auth</span><span>Zod</span><span>Tailwind CSS</span><span>Playwright</span><span>GitHub Actions</span><span>Docker</span></div>
+  </div>
+  <div>
+    <div class="checks">
+      <div class="ck rv"><i>✓</i><span data-i18n="q1">Checagem de tipos com TypeScript estrito e lint</span></div>
+      <div class="ck rv"><i>✓</i><span data-i18n="q2">Testes de operações, segurança e privilégios do banco</span></div>
+      <div class="ck rv"><i>✓</i><span data-i18n="q3">Testes de concorrência e isolamento entre empresas no PostgreSQL</span></div>
+      <div class="ck rv"><i>✓</i><span data-i18n="q4">Teste dos fluxos completos no navegador, com banco temporário</span></div>
+      <div class="ck rv"><i>✓</i><span data-i18n="q5">Teste do backup e da restauração</span></div>
+    </div>
+    <div class="lim rv"><b data-i18n="l_t">Limites desta versão (sendo honesto)</b>
+      <ul data-i18n="l_ul"><li>A previsão usa a média simples das vendas confirmadas, ainda sem sazonalidade.</li><li>O desempenho com grandes volumes de dados ainda precisa ser validado.</li><li>Hospedagem, monitoramento e e-mail real dependem do ambiente do piloto.</li></ul>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.uv{display:flex;gap:18px;flex-wrap:wrap;margin-top:clamp(40px,5vw,64px);align-items:flex-end}
+.uvc{cursor:pointer;flex:1 1 220px;max-width:300px}
+.uvc.h{flex:2 1 420px;max-width:640px}
+.uvc .m{position:relative;border-radius:22px;overflow:hidden;background:#1a1b20;aspect-ratio:9/16;transition:transform .6s var(--ease)}
+.uvc.h .m{aspect-ratio:16/9}
+.uvc:hover .m{transform:scale(.97)}
+.uvc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.uvc .play{position:absolute;left:14px;bottom:14px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:background .3s,transform .4s var(--ease)}
+.uvc:hover .play{background:var(--blue);transform:scale(1.12)}.uvc:hover .play path{fill:#fff}
+.uvc h3{font-size:22px;margin-top:14px;letter-spacing:-.03em}
+.endc{background:var(--navy);color:#fff;padding:clamp(100px,12vw,170px) 0 40px}
+.endc h2{font-size:clamp(48px,9vw,140px);letter-spacing:-.055em}
+.endc h2 .b{color:#5d73ff}
+.endc .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.endc .pill{background:#ffffff14;color:#fff}.endc .pill:hover{background:#fff;color:var(--navy)}
+.endc .pill.blue{background:var(--blue)}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:clamp(70px,9vw,110px);padding-top:26px;border-top:1px solid #ffffff1f;color:#9ea3c7;font-size:14px}
+#lbx{position:fixed;inset:0;z-index:90;background:rgba(7,11,61,.92);display:grid;place-items:center;padding:clamp(16px,5vw,64px);opacity:0;pointer-events:none;transition:opacity .3s}
+#lbx.on{opacity:1;pointer-events:auto}
+#lbx video{max-width:min(1100px,100%);max-height:86vh;border-radius:20px;background:#000}
+#lbx .x{position:absolute;right:clamp(14px,3vw,32px);top:clamp(14px,3vw,28px);width:52px;height:52px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+</style>
+<section><div class="wrap">
+  <p class="lbl rv" data-i18n="v_lbl">Comunicação</p>
+  <h2 class="sec split" data-i18n="v_t">Vídeos que fiz para a marca.</h2>
+  <div class="uv">
+    <div class="uvc rv" data-src="media/usestoc-indicadores.mp4" data-cur="Assistir" data-cur-en="Watch"><div class="m"><video src="media/usestoc-indicadores.mp4" poster="media/usestoc-indicadores.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><h3 data-i18n="v1">Indicadores</h3></div>
+    <div class="uvc h rv" data-src="media/usestoc-previsao.mp4" data-cur="Assistir" data-cur-en="Watch"><div class="m"><video src="media/usestoc-previsao.mp4" poster="media/usestoc-previsao.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><h3 data-i18n="v2">Previsão de demanda</h3></div>
+    <div class="uvc rv" data-src="media/usestoc-visao.mp4" data-cur="Assistir" data-cur-en="Watch"><div class="m"><video src="media/usestoc-visao.mp4" poster="media/usestoc-visao.jpg" muted loop playsinline preload="none"></video><span class="play"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z" fill="#0b0b0c"/></svg></span></div><h3 data-i18n="v3">Nossa visão</h3></div>
+  </div>
+</div></section>
+
+<section class="endc"><div class="wrap">
+  <h2 class="split" data-i18n="z_t">Quer conversar sobre <span class="b">o projeto?</span></h2>
+  <div class="row">
+    <a class="pill blue" href="https://wa.me/5565984714556" target="_blank" rel="noopener">WhatsApp ↗</a>
+    <a class="pill" href="mailto:pedro.sousa.assis@gmail.com">pedro.sousa.assis@gmail.com</a>
+    <a class="pill" href="index.html#projetos" data-keep-lang data-i18n="z_b">← Ver outros projetos</a>
+  </div>
+  <footer><span data-i18n="z_f1">Pedro Sousa Assis · Cuiabá, MT</span><span data-i18n="z_f2">Os exemplos e telas desta página são ilustrativos.</span></footer>
+</div></section>
+<div id="lbx" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="Fechar / Close">×</button></div>
+
+<script>
+{
+/* ================= i18n (PT/EN) ================= */
+const T = {"n_back": [null, "Back to portfolio"], "h_lbl": [null, "Main project · Case study"], "h_t": [null, "How <span class=\"b\">UseStoc</span> works"], "h_p": [null, "UseStoc is a B2B inventory management SaaS for small and mid-sized businesses. It brings product catalog, purchasing, sales, multiple warehouses and a forecast that suggests how much of each product to buy into one place. This page explains how the system works under the hood."], "m1s": [null, "My role"], "m1b": [null, "Co-founder, engineering"], "m2s": [null, "Status"], "m2b": [null, "Version 1.0 RC1, beta in preparation"], "m4s": [null, "Product language"], "m4b": [null, "Portuguese (pt-BR)"], "p_lbl": [null, "The problem"], "p_t": [null, "Inventory tracked in spreadsheets and from memory."], "p_p": [null, "In many small businesses, information is scattered across spreadsheets, notebooks and chats. Nobody knows exactly how much of each product there is, in which warehouse, or when to reorder."], "pa1": [null, "Scattered information"], "pa1s": [null, "Stock in a spreadsheet, orders on WhatsApp, supplier prices in someone’s head."], "pa2": [null, "Messy processes"], "pa2s": [null, "Receiving half an order or cancelling a sale throws the balance off."], "pa3": [null, "Unclear decisions"], "pa3s": [null, "You overbuy one product and run out of another."], "pa4": [null, "UseStoc"], "pa4s": [null, "One system, with stock calculated from every movement and a purchase suggestion based on real sales."], "f_lbl": [null, "The flow"], "f_t": [null, "From catalog to purchase suggestion."], "f_p": [null, "Everything revolves around one idea: stock is not a number someone types in, it is the sum of every recorded inflow and outflow. Hover over each step."], "s1": [null, "Catalog"], "s1p": [null, "Products with variants and SKUs, warehouses and suppliers, with cost, lead time, minimum order and order multiple."], "s2": [null, "Purchasing"], "s2p": [null, "Orders to suppliers. Receiving can be partial, and only what actually arrives enters stock."], "s3": [null, "Stock"], "s3p": [null, "Every inflow, outflow or adjustment becomes a movement with a type, reason and author. The balance is their sum."], "s4": [null, "Sales"], "s4p": [null, "Draft, confirmation and cancellation. Cancelling a confirmed sale returns the stock with a reverse movement."], "s5": [null, "Forecast"], "s5p": [null, "Based on confirmed sales, the system suggests how much to buy. A person reviews it before creating the order."], "loop": [null, "The suggestion becomes a new purchase order, and the cycle starts again."], "md_lbl": [null, "Modules"], "md_t": [null, "What’s inside."], "m_a": [null, "Products"], "m_ap": [null, "Catalog with variants, SKU, unit and category, with server-side pagination."], "m_b": [null, "Suppliers"], "m_bp": [null, "Per product: cost, lead time, minimum order, order multiple and supplier code."], "m_c": [null, "Warehouses"], "m_cp": [null, "Multiple locations per company, each with its own balance, minimum stock and safety stock per product."], "m_d": [null, "Purchasing & sales"], "m_dp": [null, "Orders with partial receiving, sales with draft, confirmation and cancellation."], "m_e": [null, "Forecasts & reports"], "m_ep": [null, "Reorder suggestions, sales for the last 7, 30 or 90 days and CSV export of up to 10,000 rows."], "m_f": [null, "Team & access"], "m_fp": [null, "E-mail invitations and three roles: Admin, Manager and Operator. CSV import of up to 1,000 rows."], "c_lbl": [null, "The forecast, in practice"], "c_t": [null, "How much to buy? Try the math."], "c_p": [null, "This is the same rule the system applies to each product in each warehouse. Change the values and watch the suggestion update."], "r_s": [null, "Purchase suggestion"], "r_u": [null, "units"], "e_lbl": [null, "Engineering decisions"], "e_t": [null, "What keeps the stock from going wrong."], "e1": [null, "Many companies, separate data"], "e1p": [null, "Every table stores the company alongside the record, and composite keys prevent, at the database level, an order from one company pointing to another company’s product or warehouse."], "e2": [null, "Concurrent operations"], "e2p": [null, "Every write runs in a transaction that locks the company row in PostgreSQL. Two simultaneous sales of the same product can’t leave the balance inconsistent."], "e3": [null, "History that isn’t lost"], "e3p": [null, "The balance comes from movements, each with a type, reason and author. Nothing is overwritten: cancelling a sale creates the opposite movement."], "e4": [null, "No duplicates from double clicks"], "e4p": [null, "Every operation carries a unique key. If the same request arrives twice, the system recognizes it and doesn’t record it again."], "e5": [null, "Permissions checked on the server"], "e5p": [null, "The user’s role is checked again inside every transaction. If their access changes mid-session, the operation is refused."], "e6": [null, "Security & recovery"], "e6p": [null, "The app uses a database account with restricted privileges, invitations store the token only as a hash, there is rate limiting, and a validated backup and restore procedure."], "q_lbl": [null, "Quality"], "q_t": [null, "Tested before it goes live."], "q_p": [null, "Every change goes through automated checks on GitHub Actions, with no access to production secrets."], "q1": [null, "Strict TypeScript type checking and linting"], "q2": [null, "Tests for operations, security and database privileges"], "q3": [null, "Concurrency and tenant-isolation tests on PostgreSQL"], "q4": [null, "End-to-end browser tests of full flows, on a temporary database"], "q5": [null, "Backup and restore tests"], "l_t": [null, "Limits of this version (being honest)"], "l_ul": [null, "<li>The forecast uses a simple average of confirmed sales, with no seasonality yet.</li><li>Performance with large data volumes still needs validation.</li><li>Hosting, monitoring and real e-mail depend on the pilot environment.</li>"], "v_lbl": [null, "Communication"], "v_t": [null, "Videos I made for the brand."], "v1": [null, "Dashboard"], "v2": [null, "Demand forecast"], "v3": [null, "Our vision"], "z_t": [null, "Want to talk about <span class=\"b\">the project?</span>"], "z_b": [null, "← See other projects"], "z_f1": [null, "Pedro Sousa Assis · Cuiabá, Brazil"], "z_f2": [null, "Examples and screens on this page are illustrative."], "__title": ["Como a UseStoc funciona — Pedro Sousa Assis", "How UseStoc works — Pedro Sousa Assis"]};
+const getLang = () => {
+  const q = new URLSearchParams(location.search).get('lang');
+  if (q === 'en' || q === 'pt') return q;
+  try { const s = localStorage.getItem('pa.lang'); if (s === 'en' || s === 'pt') return s; } catch (e) {}
+  return (navigator.language || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+};
+let LANG = getLang();
+const tr = k => (T[k] ? T[k][LANG === 'en' ? 1 : 0] : '');
+const applyLang = (l, fire) => {
+  LANG = l; const en = l === 'en';
+  document.documentElement.lang = en ? 'en' : 'pt-BR';
+  document.querySelectorAll('[data-i18n]').forEach(el => { if (el.__pt == null) el.__pt = el.innerHTML; const v = T[el.dataset.i18n]; el.innerHTML = en ? (v && v[1] != null ? v[1] : el.__pt) : (v && v[0] != null ? v[0] : el.__pt); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { const v = T[el.dataset.i18nAria]; if (v) el.setAttribute('aria-label', v[en ? 1 : 0]); });
+  document.querySelectorAll('[data-cur-en]').forEach(el => { if (!el.dataset.curPt) el.dataset.curPt = el.dataset.cur; el.dataset.cur = en ? el.dataset.curEn : el.dataset.curPt; });
+  if (T.__title) document.title = T.__title[en ? 1 : 0];
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  document.querySelectorAll('a[data-keep-lang]').forEach(a => { const u = new URL(a.getAttribute('href'), location.href); u.searchParams.set('lang', l); a.href = u.pathname.split('/').pop() + u.search + u.hash; });
+  try { localStorage.setItem('pa.lang', l); } catch (e) {}
+  const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', l); try { history.replaceState(null, '', u); } catch (e) {} }
+  if (fire) dispatchEvent(new CustomEvent('langchange', { detail: l }));
+};
+applyLang(LANG, false);
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { if (b.dataset.lang !== LANG) applyLang(b.dataset.lang, true); }));
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* cursor */
+const cur = $('#cur'), curT = cur.querySelector('span'); let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy;
+addEventListener('pointermove', e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+document.addEventListener('pointerover', e => { const lab = e.target.closest('[data-cur]'), hov = e.target.closest('a,button,input,.st,.md'); cur.classList.toggle('lab', !!lab); cur.classList.toggle('hov', !lab && !!hov); curT.textContent = lab ? lab.dataset.cur : ''; });
+(function cl() { cx = lerp(cx, tx, .2); cy = lerp(cy, ty, .2); cur.style.transform = `translate(${cx}px,${cy}px)`; requestAnimationFrame(cl); })();
+
+/* nav + progress */
+const nav = $('#nav'), prog = $('#prog'); let ly = scrollY;
+addEventListener('scroll', () => { const y = scrollY, max = document.documentElement.scrollHeight - innerHeight; prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`; nav.classList.toggle('hide', y > ly && y > 160); nav.classList.toggle('solid', y > 40); ly = y; }, { passive: true });
+
+/* split + reveal */
+const splitEl = el => {
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) { const f = document.createDocumentFragment(); n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(t)); return; } const w = document.createElement('span'); w.className = 'w'; const i = document.createElement('span'); i.textContent = t; w.appendChild(i); f.appendChild(w); }); n.replaceWith(f); }
+    else if (n.nodeType === 1) walk(n);
+  });
+  walk(el); el.querySelectorAll('.w>span').forEach((s, i) => s.style.setProperty('--d', i * .06 + 's'));
+};
+$$('.split').forEach(splitEl);
+const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const t = e.target; t.classList.add('in'); io.unobserve(t); if (t.classList.contains('split')) setTimeout(() => t.querySelectorAll('.w').forEach(w => w.classList.add('done')), 1800); }), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+$$('.split,.rv,#flow').forEach(el => io.observe(el));
+$$('.meta,.pains,.flow,.mods,.eng,.checks,.uv').forEach(g => [...g.children].forEach((c, i) => c.style.setProperty('--d', i * .08 + 's')));
+
+/* flow: auto-highlight steps in a loop until the user hovers */
+const steps = $$('.st'); let si = 0, userHover = false;
+steps.forEach(s => { s.addEventListener('mouseenter', () => { userHover = true; steps.forEach(x => x.classList.remove('on')); }); s.addEventListener('mouseleave', () => { userHover = false; }); });
+setInterval(() => { if (userHover || !$('#flow').classList.contains('in')) return; steps.forEach((s, i) => s.classList.toggle('on', i === si)); si = (si + 1) % steps.length; }, 1600);
+
+/* reorder calculator: same rule as the product (analytics/data.ts) */
+const F = [
+  ['daily', 4, 0, 30, .5, ['Venda média por dia', 'Average daily sales'], ['Média das vendas confirmadas', 'Average of confirmed sales']],
+  ['lead', 10, 1, 45, 1, ['Prazo do fornecedor (dias)', 'Supplier lead time (days)'], ['Fornecedor com menor prazo, depois menor custo', 'Fastest supplier, then the cheapest']],
+  ['review', 7, 1, 30, 1, ['Período de revisão (dias)', 'Review period (days)'], ['A cada quantos dias se faz pedido', 'How often you place orders']],
+  ['safety', 10, 0, 100, 1, ['Estoque de segurança', 'Safety stock'], ['Folga para imprevistos', 'Buffer for surprises']],
+  ['onhand', 30, 0, 300, 1, ['Em estoque agora', 'On hand now'], ['Soma das movimentações no depósito', 'Sum of movements in the warehouse']],
+  ['incoming', 0, 0, 200, 1, ['Já a caminho', 'Already on order'], ['Pedidos ainda não recebidos', 'Orders not yet received']],
+  ['min', 24, 1, 120, 1, ['Pedido mínimo do fornecedor', 'Supplier minimum order'], ['Menor quantidade aceita', 'Smallest quantity accepted']],
+  ['mult', 12, 1, 48, 1, ['Múltiplo de compra', 'Order multiple'], ['Ex.: caixas de 12', 'E.g. boxes of 12']]
+];
+const V = {}; F.forEach(f => V[f[0]] = f[1]);
+const ins = $('#ins');
+const renderIns = () => { const L = LANG === 'en' ? 1 : 0;
+  ins.innerHTML = F.map(([k, v, mi, ma, st, lab, hint]) => `<div class="in2"><label for="i-${k}">${lab[L]}<output id="o-${k}">${V[k]}</output></label><small>${hint[L]}</small><input type="range" id="i-${k}" min="${mi}" max="${ma}" step="${st}" value="${V[k]}"></div>`).join('');
+  F.forEach(([k]) => $('#i-' + k).addEventListener('input', e => { V[k] = Number(e.target.value); $('#o-' + k).textContent = V[k]; calc(); })); };
+const fmt = n => Number(n).toLocaleString(LANG === 'en' ? 'en-US' : 'pt-BR', { maximumFractionDigits: 1 });
+const calc = () => { const L = LANG === 'en';
+  const need = V.daily * (V.lead + V.review) + V.safety; const gap = Math.max(0, need - V.onhand - V.incoming);
+  const sug = gap === 0 ? 0 : Math.ceil(Math.max(V.min, gap) / V.mult) * V.mult;
+  $('#sug').textContent = fmt(sug);
+  $('#why').textContent = gap === 0 ? (L ? 'Enough stock to cover the lead time and review period. No purchase needed.' : 'O estoque cobre o prazo do fornecedor e o período de revisão. Não precisa comprar.')
+    : (L ? `You need ${fmt(need)} to get through ${V.lead + V.review} days. ${fmt(V.onhand + V.incoming)} are covered, so ${fmt(gap)} are missing, rounded up to the minimum and the multiple of ${V.mult}.`
+         : `Você precisa de ${fmt(need)} para atravessar ${V.lead + V.review} dias. Já tem ${fmt(V.onhand + V.incoming)} cobertos, faltam ${fmt(gap)}, arredondados para o mínimo e o múltiplo de ${V.mult}.`);
+  const tot = Math.max(need, V.onhand + V.incoming + sug, 1);
+  $('#bar2').innerHTML = `<i style="width:${V.onhand / tot * 100}%;background:#ffffff"></i><i style="width:${V.incoming / tot * 100}%;background:#9ea3c7"></i><i style="width:${sug / tot * 100}%;background:#1f3bff"></i>`;
+  $('#leg').innerHTML = L ? '<span style="--c:#fff">On hand</span><span style="--c:#9ea3c7">On order</span><span style="--c:#1f3bff">Suggested</span>' : '<span style="--c:#fff">Em estoque</span><span style="--c:#9ea3c7">A caminho</span><span style="--c:#1f3bff">Sugestão</span>';
+  $('#formula').innerHTML = L
+    ? `<b>gap</b> = max(0, <em>daily</em> × (<em>lead</em> + <em>review</em>) + <em>safety</em> − <em>on_hand</em> − <em>incoming</em>)<br><b>suggested</b> = gap = 0 ? 0 : ⌈max(<em>min</em>, gap) ÷ <em>multiple</em>⌉ × <em>multiple</em>`
+    : `<b>falta</b> = máx(0, <em>venda_diária</em> × (<em>prazo</em> + <em>revisão</em>) + <em>segurança</em> − <em>em_estoque</em> − <em>a_caminho</em>)<br><b>sugestão</b> = falta = 0 ? 0 : ⌈máx(<em>mínimo</em>, falta) ÷ <em>múltiplo</em>⌉ × <em>múltiplo</em>`; };
+renderIns(); calc();
+
+/* videos */
+$$('.uvc').forEach(c => { const v = c.querySelector('video'); c.addEventListener('mouseenter', () => v.play().catch(() => {})); c.addEventListener('mouseleave', () => v.pause()); });
+const lbx = $('#lbx');
+$$('.uvc').forEach(c => c.addEventListener('click', () => { lbx.querySelector('video')?.remove(); const v = document.createElement('video'); v.src = c.dataset.src; v.controls = true; v.playsInline = true; v.autoplay = true; lbx.appendChild(v); lbx.classList.add('on'); v.play().catch(() => {}); }));
+const closeL = () => { lbx.classList.remove('on'); const v = lbx.querySelector('video'); if (v) { v.pause(); setTimeout(() => v.remove(), 300); } };
+lbx.addEventListener('click', e => { if (e.target === lbx || e.target.closest('.x')) closeL(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeL(); });
+
+/* language change */
+addEventListener('langchange', () => { $$('.split[data-i18n]').forEach(el => { splitEl(el); if (el.classList.contains('in')) el.querySelectorAll('.w').forEach(w => w.classList.add('done')); }); renderIns(); calc(); });
+}
+</script>
+</body>
+</html>
